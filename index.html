@@ -1,0 +1,2301 @@
+<!DOCTYPE html>
+<!-- ══════════════════════════════════════════════════════════════════════
+     🎄 REGALO DE NAVIDAD PARA KARITO — hecho por Luis con todo su amor 🎄
+     Archivo único: HTML + CSS + JavaScript (sin frameworks, sin instalar nada).
+     ✏️ PARA PERSONALIZAR: abre este archivo con cualquier editor de texto y
+        busca la sección "1) CONFIGURACIÓN" (objeto CONFIG) y la sección
+        "2) DATOS EDITABLES" (mensajes del calendario, respuestas de
+        Panchita, preguntas del quiz, premios y tarjetas para rascar).
+     ══════════════════════════════════════════════════════════════════════ -->
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#8c1d33">
+<meta name="description" content="Un regalo de Navidad interactivo hecho con amor por Luis para Karol Vanesa.">
+<title>Regalo de Navidad para Karito ❤️</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ════════════════════════════════════════════════
+   1) BASE, VARIABLES Y UTILIDADES
+   ════════════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --rojo-vino:#8c1d33;
+  --rojo:#c62f45;
+  --rosa-fuerte:#f2637f;
+  --rosa:#ff8fab;
+  --rosa-suave:#ffe1ea;
+  --crema:#fff6ec;
+  --dorado:#e9b949;
+  --dorado-suave:#f7dfa0;
+  --pino:#2f5d48;
+  --texto:#531b2b;
+  --texto-suave:#8a5a67;
+  --blanco:#ffffff;
+  --sombra:0 10px 30px rgba(140,29,51,.16);
+  --sombra-suave:0 4px 14px rgba(140,29,51,.12);
+  --grad-romantico:linear-gradient(135deg,#cc3a55,#991e35);
+  --fuente-titulo:'Dancing Script','Brush Script MT',cursive;
+  --fuente-texto:'Nunito','Segoe UI',system-ui,-apple-system,sans-serif;
+}
+html{scroll-behavior:smooth}
+html,body{max-width:100%;overflow-x:hidden}
+body{
+  font-family:var(--fuente-texto);
+  color:var(--texto);
+  background:
+    radial-gradient(900px 420px at 50% -8%, #fff1e2 0%, rgba(255,241,226,0) 60%),
+    linear-gradient(180deg,#fdeee3 0%,#ffe9ee 42%,#ffdfe8 100%);
+  background-color:#ffe9ee;
+  min-height:100vh;
+  min-height:100dvh;
+  line-height:1.5;
+  -webkit-tap-highlight-color:transparent;
+}
+[hidden]{display:none !important}
+img{max-width:100%;display:block}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit;-webkit-tap-highlight-color:transparent}
+button, input{user-select:none;-webkit-user-select:none}
+input{user-select:text;-webkit-user-select:text}
+:focus-visible{outline:3px solid var(--dorado);outline-offset:2px;border-radius:10px}
+::selection{background:var(--rosa);color:#5b1220}
+
+/* Lienzos decorativos (nieve, corazones y confeti) */
+#lienzoFondo{position:fixed;inset:0;z-index:0;pointer-events:none}
+#lienzoConfeti{position:fixed;inset:0;z-index:300;pointer-events:none}
+
+/* Botón de música (solo aparece si CONFIG.cancionURL tiene valor) */
+.btn-musica{
+  position:fixed;top:30px;right:14px;z-index:96;width:52px;height:52px;min-height:52px;
+  border-radius:50%;background:rgba(255,251,244,.94);border:2px solid #f2c9d6;
+  box-shadow:var(--sombra-suave);font-size:1.3rem;display:flex;align-items:center;justify-content:center;
+}
+.btn-musica.sonando{background:var(--grad-romantico);border-color:transparent}
+
+/* Contenedor principal tipo app */
+#app{position:relative;z-index:1;max-width:540px;margin:0 auto}
+
+/* Transiciones entre secciones */
+.pantalla{display:none;padding:34px 16px calc(132px + env(safe-area-inset-bottom))}
+.pantalla.activa{display:block;animation:aparecer .4s ease both}
+@keyframes aparecer{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* Cabeceras de sección */
+.cabecera-seccion{text-align:center;margin-bottom:8px}
+.ornamento{color:var(--dorado);letter-spacing:.45em;font-size:.8rem;display:block;margin-bottom:2px}
+.titulo-seccion{font-family:var(--fuente-titulo);font-size:2.15rem;font-weight:700;color:var(--rojo-vino);line-height:1.1}
+.texto-seccion{color:var(--texto-suave);font-size:.94rem;line-height:1.65;max-width:38ch;margin:8px auto 0}
+.subtitulo{font-size:1.05rem;font-weight:800;color:var(--rojo-vino);margin:20px 0 4px;text-align:center}
+
+/* ════════════════════════════════════════════════
+   2) LUCES NAIDEÑAS DEL BORDE SUPERIOR
+   ════════════════════════════════════════════════ */
+.luces{
+  position:fixed;top:0;left:0;right:0;z-index:95;height:20px;
+  display:flex;justify-content:space-evenly;align-items:flex-start;
+  padding:2px 16px 0;pointer-events:none;
+}
+.luces::before{
+  content:"";position:absolute;top:1px;left:0;right:0;height:2.5px;
+  background:linear-gradient(90deg,transparent,rgba(90,20,35,.42) 8%,rgba(90,20,35,.42) 92%,transparent);
+}
+.bombillo{
+  width:9px;height:13px;border-radius:50% 50% 46% 46%/34% 34% 66% 66%;
+  display:block;animation:parpadeo 1.5s ease-in-out infinite;
+}
+.bombillo.b0{background:#ff5b6e;box-shadow:0 0 9px 2px rgba(255,91,110,.75)}
+.bombillo.b1{background:#ffd166;box-shadow:0 0 9px 2px rgba(255,209,102,.75)}
+.bombillo.b2{background:#6fe0a8;box-shadow:0 0 9px 2px rgba(111,224,168,.7)}
+.bombillo.b3{background:#ff9fc0;box-shadow:0 0 9px 2px rgba(255,159,192,.75)}
+@keyframes parpadeo{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.9)}}
+
+/* ════════════════════════════════════════════════
+   3) NAVEGACIÓN INFERIOR TIPO APP
+   ════════════════════════════════════════════════ */
+.nav-inferior{
+  position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:540px;z-index:90;
+  display:flex;background:rgba(255,250,242,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border-top:1.5px solid #f4d7a9;border-radius:22px 22px 0 0;
+  padding:8px 6px calc(8px + env(safe-area-inset-bottom));
+  box-shadow:0 -8px 30px rgba(140,29,51,.15);
+}
+.nav-boton{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  min-height:52px;padding:6px 2px;border-radius:14px;color:var(--texto-suave);
+  font-size:.66rem;font-weight:800;transition:background .25s,color .25s;
+}
+.nav-boton .nav-icono{font-size:1.35rem;line-height:1}
+.nav-boton.activo{color:#fff;background:var(--grad-romantico);box-shadow:0 6px 16px rgba(160,31,56,.35)}
+
+/* ════════════════════════════════════════════════
+   4) BOTONES (todos con área táctil cómoda, mínimo 48px)
+   ════════════════════════════════════════════════ */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:48px;padding:12px 22px;border-radius:999px;
+  font-weight:800;font-size:.98rem;line-height:1.2;text-align:center;
+  transition:transform .15s ease,box-shadow .25s ease,opacity .25s ease;
+}
+.btn:active{transform:scale(.96)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-primario{background:var(--grad-romantico);color:#fff;box-shadow:0 8px 22px rgba(163,27,52,.35)}
+.btn-suave{background:#fff;color:var(--rojo-vino);border:2px solid #f2c9d6}
+.btn-grande{padding:16px 30px;font-size:1.08rem}
+.btn-bloque{width:100%}
+/* Brillo viajero de los botones importantes */
+.btn-brillo{position:relative;overflow:hidden;isolation:isolate}
+.btn-brillo::after{
+  content:"";position:absolute;top:0;left:-75%;width:45%;height:100%;
+  background:linear-gradient(105deg,transparent,rgba(255,255,255,.55),transparent);
+  transform:skewX(-20deg);animation:brillo 3.4s ease-in-out infinite;z-index:1;
+}
+@keyframes brillo{0%,55%{left:-75%}100%{left:135%}}
+.btn-icono{
+  width:48px;height:48px;min-height:48px;border-radius:50%;font-size:1.2rem;
+  background:#fff;border:2px solid #f2c9d6;display:inline-flex;align-items:center;justify-content:center;
+  transition:transform .15s ease;
+}
+.btn-icono:active{transform:scale(.9)}
+
+/* ════════════════════════════════════════════════
+   5) PANTALLA DE BIENVENIDA (INICIO)
+   ════════════════════════════════════════════════ */
+.hero{text-align:center;padding:30px 4px 4px}
+.hero-sobre{
+  font-size:.78rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase;
+  color:#8a5f10;margin-bottom:10px;
+  animation:subir .7s ease both;
+}
+.titulo-hero{
+  font-family:var(--fuente-titulo);font-size:clamp(2.15rem,9.6vw,3.1rem);font-weight:700;
+  line-height:1.12;color:var(--rojo-vino);
+  text-shadow:0 2px 0 #fff,0 10px 26px rgba(179,32,60,.2);
+  animation:subir .7s .12s ease both;
+}
+.hero-texto{
+  margin:16px auto 24px;max-width:36ch;font-size:1.02rem;line-height:1.7;color:var(--texto-suave);
+  animation:subir .7s .24s ease both;
+}
+.hero .btn{animation:subir .7s .36s ease both}
+@keyframes subir{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+/* Contador regresivo hasta Navidad */
+.contador{margin-top:26px;text-align:center;background:rgba(255,255,255,.55);border:2px solid #ffdfe6;border-radius:22px;padding:18px 14px;box-shadow:var(--sombra-suave)}
+.contador-titulo{font-family:var(--fuente-titulo);font-size:1.55rem;color:var(--rojo-vino)}
+.contador-cajas{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:14px}
+.contador-caja{
+  background:rgba(255,255,255,.95);border:2px solid #f2d9a6;border-radius:16px;
+  padding:10px 2px 8px;text-align:center;box-shadow:var(--sombra-suave);
+}
+.contador-num{display:block;font-size:1.62rem;font-weight:800;color:var(--rojo);font-variant-numeric:tabular-nums;line-height:1.1}
+.contador-etq{font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--texto-suave);font-weight:800}
+.contador-mensaje{margin-top:12px;font-weight:800;color:var(--rojo-vino);font-size:1rem}
+
+/* Carrusel de fotos (solo si CONFIG.fotos tiene contenido) */
+.carrusel{margin-top:24px}
+.carrusel-ventana{border-radius:20px;overflow:hidden;border:4px solid #fff;box-shadow:var(--sombra)}
+.carrusel-pista{display:flex;transition:transform .45s ease}
+.carrusel-pista img{min-width:100%;height:225px;width:100%;object-fit:cover}
+.carrusel-puntos{display:flex;justify-content:center;gap:6px;margin-top:10px}
+.carrusel-punto{
+  width:46px;height:30px;min-height:30px;position:relative;border-radius:999px;
+}
+.carrusel-punto::after{
+  content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:10px;height:10px;border-radius:50%;background:#e8b8c6;transition:.25s;
+}
+.carrarrusel-punto:focus-visible{outline-offset:-4px}
+.carrusel-punto.activo::after{background:var(--rojo);transform:translate(-50%,-50%) scale(1.25)}
+
+/* Atajos bonitos de la pantalla de inicio */
+.inicio-chips{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:24px}
+.chip-atajo{
+  background:#fff;border:2px solid #ffdbe4;border-radius:18px;padding:14px 8px;
+  text-align:center;box-shadow:var(--sombra-suave);min-height:86px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  transition:transform .15s ease;
+}
+.chip-atajo:active{transform:scale(.95)}
+.chip-emoji{font-size:1.6rem;line-height:1}
+.chip-texto{font-size:.82rem;font-weight:800;color:var(--rojo-vino)}
+.pie-amor{margin-top:28px;text-align:center;font-family:var(--fuente-titulo);font-size:1.35rem;color:var(--rojo-vino)}
+/* ════════════════════════════════════════════════
+   6) CALENDARIO DE AMOR
+   ════════════════════════════════════════════════ */
+.aviso{
+  background:#fff3d9;border:2px solid #eccf8f;color:#7a5a13;border-radius:14px;
+  padding:10px 14px;font-size:.88rem;font-weight:700;text-align:center;margin-top:12px;
+}
+.rejilla-calendario{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin-top:16px}
+.casilla{
+  position:relative;aspect-ratio:1;min-height:48px;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;font-size:1.45rem;
+  transition:transform .18s ease;
+}
+.casilla:active{transform:scale(.9)}
+.casilla-num{position:absolute;top:4px;left:7px;font-size:.62rem;font-weight:800;color:rgba(255,255,255,.9);line-height:1}
+.casilla-emoji{filter:drop-shadow(0 3px 4px rgba(0,0,0,.18));line-height:1}
+/* Casilla bloqueada (aún no llega su día) */
+.casilla-bloqueada{background:linear-gradient(160deg,#41705a,#2b5240);box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
+.casilla-bloqueada .casilla-num{color:rgba(255,255,255,.6)}
+.casilla-bloqueada .casilla-emoji{opacity:.45}
+.casilla-candado{
+  position:absolute;bottom:4px;right:5px;font-size:.95rem;opacity:1;line-height:1;
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,.4));
+}
+/* Casilla disponible (su día llegó y aún no se abre) */
+.casilla-disponible{
+  background:linear-gradient(160deg,#d8455e,#a01f38);
+  box-shadow:0 6px 14px rgba(160,31,56,.35),inset 0 -3px 0 rgba(0,0,0,.16);
+  animation:latido 2.6s ease-in-out infinite;
+}
+/* Cintas doradas de regalito */
+.casilla-disponible::before{
+  content:"";position:absolute;top:0;bottom:0;left:50%;width:7px;transform:translateX(-50%);
+  background:rgba(246,214,135,.5);
+}
+.casilla-disponible::after{
+  content:"";position:absolute;left:0;right:0;top:46%;height:7px;
+  background:rgba(246,214,135,.5);
+}
+@keyframes latido{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+/* Casilla ya abierta */
+.casilla-abierta{background:#fff6ea;border:2px dashed #e3b98f}
+.casilla-abierta .casilla-num{color:#c78ca1}
+.badge-hoy{
+  position:absolute;top:-7px;right:-4px;background:#f3c96b;color:#5c3d08;
+  font-size:.54rem;font-weight:800;padding:2px 6px;border-radius:999px;letter-spacing:.08em;
+  box-shadow:0 2px 6px rgba(92,61,8,.3);z-index:2;
+}
+.casilla-animar{animation:tambaleo .5s ease}
+@keyframes tambaleo{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+.leyenda{margin-top:22px;text-align:center;font-size:.76rem;color:var(--texto-suave);line-height:1.8}
+
+/* Contenido de los días dentro del modal */
+.dia-emoji{font-size:3rem;line-height:1;margin-bottom:8px}
+.etiqueta-tipo{
+  display:inline-block;background:#fdeef2;color:#b3263a;font-size:.66rem;font-weight:800;
+  letter-spacing:.12em;text-transform:uppercase;padding:4px 12px;border-radius:999px;margin-bottom:10px;
+}
+.dia-titulo{font-family:var(--fuente-titulo);font-size:1.65rem;color:var(--rojo-vino);margin-bottom:8px}
+.dia-texto{font-size:.98rem;line-height:1.7}
+.cupon-marco{
+  border:2.5px dashed #dca94e;background:#fffaf0;border-radius:16px;
+  padding:14px 12px;margin-top:6px;
+}
+.cupon-marco .dia-texto{font-weight:700;color:#7a5a13}
+
+/* ════════════════════════════════════════════════
+   7) CHAT CON PANCHITA
+   ════════════════════════════════════════════════ */
+.pantalla-chat{padding:34px 10px calc(94px + env(safe-area-inset-bottom))}
+.chat{
+  display:flex;flex-direction:column;
+  height:calc(100vh - 168px);height:calc(100dvh - 168px - env(safe-area-inset-bottom));
+  min-height:420px;
+  background:rgba(255,251,246,.8);border:2px solid #ffe3e9;border-radius:22px;
+  overflow:hidden;box-shadow:var(--sombra);
+}
+.chat-cabecera{
+  display:flex;align-items:center;gap:10px;padding:10px 12px;
+  background:var(--grad-romantico);color:#fff;
+}
+.chat-avatar{
+  width:46px;height:46px;min-width:46px;border-radius:50%;background:#fff;
+  display:flex;align-items:center;justify-content:center;border:2px solid #ffd9a3;
+}
+.chat-datos{display:flex;flex-direction:column;line-height:1.25;flex:1;min-width:0}
+.chat-nombre{font-weight:800;font-size:1rem}
+.chat-estado{font-size:.72rem;opacity:.9}
+.chat-cabecera .btn-icono{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.4);font-size:1.05rem;width:44px;height:44px;min-height:44px}
+.chat-mensajes{flex:1;overflow-y:auto;padding:14px 10px;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;scroll-behavior:smooth}
+.burbuja{
+  max-width:84%;padding:10px 14px;border-radius:16px;font-size:.94rem;line-height:1.5;
+  box-shadow:var(--sombra-suave);position:relative;word-wrap:break-word;
+}
+.burbuja-panchita{background:#fff;border:1.5px solid #ffe0e9;border-bottom-left-radius:5px;align-self:flex-start}
+.burbuja-mia{background:linear-gradient(135deg,#ff8fab,#f2637f);color:#fff;border-bottom-right-radius:5px;align-self:flex-end}
+.burbuja-hora{display:block;font-size:.62rem;opacity:.75;margin-top:4px;font-weight:700}
+.burbuja .btn-enviar-luis{
+  display:inline-flex;align-items:center;gap:6px;margin-top:8px;min-height:48px;
+  padding:8px 16px;border-radius:999px;background:#e9f9ef;color:#137a42;
+  border:2px solid #8fe0b0;font-weight:800;font-size:.8rem;
+}
+.burbuja .btn-enviar-luis:active{transform:scale(.95)}
+.escribiendo{display:flex;gap:5px;align-items:center;padding:14px 16px}
+.escribiendo span{width:7px;height:7px;background:#c99aa8;border-radius:50%;animation:salto 1s infinite}
+.escribiendo span:nth-child(2){animation-delay:.15s}
+.escribiendo span:nth-child(3){animation-delay:.3s}
+@keyframes salto{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-6px);opacity:1}}
+.chat-entrada{display:flex;gap:8px;padding:10px;background:#fff;border-top:2px solid #ffe3e9}
+.chat-input{
+  flex:1;min-width:0;min-height:48px;border-radius:999px;border:2px solid #f2c9d6;
+  padding:12px 18px;font-size:16px;font-family:inherit;color:var(--texto);background:#fffdfb;
+}
+.chat-input:focus{border-color:var(--rosa-fuerte);outline:none}
+.chat-input::placeholder{color:#c9a0ad}
+.btn-enviar{
+  width:48px;height:48px;min-height:48px;border-radius:50%;flex:none;
+  background:var(--grad-romantico);color:#fff;font-size:1.15rem;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(163,27,52,.35);
+}
+.chat-nota{
+  text-align:center;font-size:.74rem;color:var(--texto-suave);
+  padding:8px 14px 12px;background:#fff;line-height:1.5;
+}
+/* ════════════════════════════════════════════════
+   8) MINIJUEGOS
+   ════════════════════════════════════════════════ */
+.rejilla-juegos{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.juego-carta{
+  background:#fff;border:2px solid #ffdbe4;border-radius:18px;padding:14px 10px;
+  text-align:center;box-shadow:var(--sombra-suave);display:flex;flex-direction:column;gap:7px;align-items:center;justify-content:flex-start;
+}
+.juego-carta .btn{margin-top:auto}
+.juego-emoji{font-size:1.9rem;line-height:1}
+.juego-carta h3{font-size:.92rem;line-height:1.25;color:var(--rojo-vino)}
+.juego-carta p{font-size:.74rem;color:var(--texto-suave);line-height:1.45}
+.boleto-hoy{
+  font-size:.64rem;font-weight:800;color:#a3853c;background:#fdf3da;border-radius:999px;padding:3px 9px;
+}
+.boleto-hoy.conseguido{color:#1d7a45;background:#e2f7e9}
+.juego-carta .btn{width:100%;font-size:.88rem;padding:10px 12px}
+
+.juego-barra{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.btn-volver{
+  min-height:48px;padding:10px 16px;border-radius:999px;background:#fff;
+  border:2px solid #ffd3de;font-weight:800;color:var(--rojo-vino);font-size:.85rem;
+}
+#juegoTitulo{font-family:var(--fuente-titulo);font-size:1.6rem;color:var(--rojo-vino);line-height:1.1}
+
+.tarjeta-instrucciones{
+  background:#fff;border:2px solid #ffdbe4;border-radius:20px;padding:22px 16px;
+  text-align:center;box-shadow:var(--sombra-suave);
+}
+.instr-emoji{font-size:2.8rem;line-height:1;margin-bottom:12px}
+.tarjeta-instrucciones p{font-size:.95rem;line-height:1.7;color:var(--texto)}
+.instr-meta{margin-top:10px;font-weight:800;color:#b07d2c;font-size:.86rem}
+.tarjeta-instrucciones .btn{margin-top:16px}
+
+.hud{
+  display:flex;justify-content:space-around;background:#fff;border:2px solid #ffe0e9;
+  border-radius:14px;padding:10px 8px;font-size:.9rem;color:var(--texto-suave);font-weight:700;
+}
+.hud b{color:var(--rojo);font-size:1.05rem}
+.barra-progreso{height:12px;background:#ffe9ef;border-radius:999px;overflow:hidden;margin-top:10px}
+.barra-progreso i{display:block;height:100%;width:0;background:var(--grad-romantico);border-radius:999px;transition:width .3s ease}
+
+.zona-canvas{position:relative;margin-top:12px;border-radius:18px;overflow:hidden}
+.zona-canvas canvas{display:block;width:100%;touch-action:none}
+.zona-canvas.golpe{animation:golpe .2s ease}
+@keyframes golpe{50%{box-shadow:0 0 0 5px rgba(255,60,90,.75)}}
+.texto-ayuda{font-size:.78rem;color:var(--texto-suave);text-align:center;margin-top:10px}
+
+/* Memoria de amor */
+.rejilla-memoria{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:14px}
+.mem-carta{position:relative;aspect-ratio:3/4;min-height:48px;perspective:700px;background:none;padding:0}
+.mem-interior{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .45s ease}
+.mem-carta.volteada .mem-interior,.mem-carta.encontrada .mem-interior{transform:rotateY(180deg)}
+.mem-cara{
+  position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.55rem;
+}
+.mem-frente{background:linear-gradient(160deg,#d8455e,#a01f38);box-shadow:inset 0 -3px 0 rgba(0,0,0,.16),0 4px 10px rgba(160,31,56,.25)}
+.mem-atras{background:#fff;border:2px solid #f2c9d6;transform:rotateY(180deg)}
+.mem-carta.encontrada .mem-atras{border-color:#7ecf9e;background:#f0fff6}
+
+/* Quiz */
+.tarjeta-pregunta{background:#fff;border:2px solid #ffdbe4;border-radius:20px;padding:18px 14px;margin-top:12px;box-shadow:var(--sombra-suave)}
+.tarjeta-pregunta h3{font-size:1.02rem;line-height:1.5;text-align:center}
+.quiz-opciones{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.quiz-opcion{
+  display:flex;align-items:center;text-align:left;min-height:56px;background:#fffdfb;
+  border:2px solid #ffd9e3;border-radius:14px;padding:12px 14px;font-weight:700;font-size:.92rem;
+  line-height:1.35;transition:transform .15s ease,background .25s ease,border-color .25s ease;
+}
+.quiz-opcion:active{transform:scale(.97)}
+.quiz-opcion:disabled{cursor:default}
+.quiz-opcion.correcta{background:#e9f9ef;border-color:#57c98a}
+.quiz-opcion.incorrecta{background:#fdecec;border-color:#f08a9b}
+.quiz-feedback{margin-top:14px;text-align:center;font-size:.9rem;line-height:1.6;color:var(--texto)}
+.quiz-feedback .feedback-emoji{font-size:1.8rem;display:block;margin-bottom:4px}
+.quiz-feedback .btn{margin-top:12px}
+
+/* Rasca y gana */
+.rasca-zona{position:relative;width:100%;max-width:330px;margin:14px auto 0;border-radius:18px;overflow:hidden;border:3px solid #f2c9d6}
+.rasca-mensaje{
+  background:linear-gradient(160deg,#fff6ea,#ffe9f0);padding:30px 20px;min-height:180px;
+  display:flex;align-items:center;justify-content:center;text-align:center;
+  font-size:1rem;line-height:1.65;font-weight:700;color:var(--texto);
+}
+canvas.rasca-lienzo{position:absolute;inset:0;width:100%;height:100%;touch-action:none;transition:opacity .7s ease}
+.rasca-zona.revelada .rasca-lienzo{opacity:0;pointer-events:none}
+.rasca-acciones{margin-top:16px;display:flex;justify-content:center}
+
+/* Pantallas de victoria y derrota */
+.tarjeta-victoria,.tarjeta-derrota{
+  background:#fff;border:2px solid #ffdbe4;border-radius:20px;padding:24px 16px;
+  text-align:center;box-shadow:var(--sombra-suave);margin-top:14px;
+}
+.victoria-emoji{font-size:3rem;line-height:1;animation:latido 1.6s ease-in-out infinite}
+.tarjeta-victoria h3,.tarjeta-derrota h3{font-family:var(--fuente-titulo);font-size:1.8rem;color:var(--rojo-vino);margin:10px 0 6px}
+.tarjeta-victoria p,.tarjeta-derrota p{font-size:.94rem;line-height:1.7}
+.boleto-ganado{
+  margin-top:14px;background:linear-gradient(135deg,#fff8ea,#ffefd8);border:2.5px dashed #dca94e;
+  border-radius:16px;padding:14px 10px;font-weight:800;color:#7a5a13;font-size:.92rem;line-height:1.55;
+}
+.nota-boleto{margin-top:12px;font-size:.82rem !important;color:var(--texto-suave) !important}
+.botones-juego{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+
+/* ════════════════════════════════════════════════
+   9) PREMIOS Y CUPONES
+   ════════════════════════════════════════════════ */
+.zona-boletos{margin-top:14px}
+.boleto-vacio{
+  background:#fff;border:2px dashed #e3b98f;border-radius:18px;padding:18px 14px;
+  text-align:center;font-size:.9rem;color:var(--texto-suave);line-height:1.65;
+}
+.tarjeta-boleto{
+  background:linear-gradient(135deg,#fff8ea,#ffefd8);border:2.5px dashed #dca94e;
+  border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:10px;margin-bottom:10px;
+}
+.tarjeta-boleto .boleto-emoji{font-size:1.7rem;line-height:1}
+.tarjeta-boleto strong{display:block;font-size:.9rem;color:#7a5a13}
+.tarjeta-boleto small{font-size:.72rem;color:#a3853c;font-weight:700}
+.rejilla-premios{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.premio-carta{
+  background:#fff;border:2px solid #ffdbe4;border-radius:18px;padding:14px 8px 12px;
+  text-align:center;display:flex;flex-direction:column;align-items:center;gap:5px;
+  box-shadow:var(--sombra-suave);
+}
+.premio-emoji{font-size:2rem;line-height:1}
+.premio-nombre{font-weight:800;font-size:.88rem;line-height:1.25}
+.premio-carta .btn{width:100%;font-size:.85rem;padding:10px 8px}
+.historial{margin-top:10px}
+.historial-item{
+  display:flex;align-items:center;gap:10px;background:#fff;border:2px solid #ffe3e9;
+  border-radius:16px;padding:10px 12px;margin-top:10px;
+}
+.historial-emoji{font-size:1.6rem;line-height:1}
+.historial-info{flex:1;min-width:0;line-height:1.35}
+.historial-info strong{font-size:.9rem;display:block}
+.historial-info span{font-size:.7rem;color:var(--texto-suave);font-weight:700;display:block}
+.historial-item .btn{min-height:48px;padding:8px 14px;font-size:.76rem;border-radius:999px}
+.estado-chip{font-size:.62rem;font-weight:800;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.estado-pendiente{background:#fff1cf;color:#8a6410}
+.estado-reclamado{background:#e2f7e9;color:#1d7a45}
+.cupon{
+  border:2.5px dashed #dca94e;background:#fffaf0;border-radius:18px;padding:16px 14px;
+  text-align:center;margin-top:10px;
+}
+.cupon-nombre{font-weight:800;font-size:1.05rem;color:#7a5a13}
+.cupon-codigo{
+  display:inline-block;background:#fdeef2;color:#b3263a;font-weight:800;letter-spacing:.12em;
+  padding:8px 16px;border-radius:10px;margin:10px 0 6px;font-size:1rem;
+}
+.cupon-fecha{font-size:.72rem;color:#a3853c;font-weight:700}
+.historial-vacio{text-align:center;font-size:.84rem;color:var(--texto-suave);padding:14px;line-height:1.6}
+
+/* ════════════════════════════════════════════════
+   10) MODALES, TOASTS Y DETALLES
+   ════════════════════════════════════════════════ */
+.modal-fondo{
+  position:fixed;inset:0;z-index:350;background:rgba(70,10,25,.45);
+  backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+  display:flex;align-items:center;justify-content:center;padding:20px;
+  opacity:0;transition:opacity .3s ease;
+}
+.modal-fondo.visible{opacity:1}
+.modal-caja{
+  position:relative;width:min(92vw,370px);max-height:82vh;max-height:82dvh;overflow-y:auto;
+  background:linear-gradient(180deg,#fffdf8,#fff2e8);border:2.5px solid #f0d3a8;border-radius:24px;
+  padding:26px 18px 18px;box-shadow:0 24px 60px rgba(70,10,25,.35);
+  transform:scale(.9) translateY(12px);transition:transform .3s ease;
+}
+.modal-fondo.visible .modal-caja{transform:none}
+.modal-cerrar{
+  position:absolute;top:6px;right:6px;width:48px;height:48px;min-height:48px;border-radius:50%;
+  font-size:1rem;color:var(--texto-suave);font-weight:800;
+}
+.modal-titulo{font-family:var(--fuente-titulo);font-size:1.75rem;color:var(--rojo-vino);text-align:center;margin-bottom:10px;line-height:1.15}
+.modal-contenido{font-size:.95rem;line-height:1.7;color:var(--texto);text-align:center}
+.modal-botones{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.modal-botones .btn{width:100%}
+
+.zona-toasts{
+  position:fixed;top:30px;left:50%;transform:translateX(-50%);z-index:400;
+  display:flex;flex-direction:column;gap:8px;align-items:center;width:min(92vw,360px);
+  pointer-events:none;
+}
+.toast{
+  background:rgba(94,17,33,.94);color:#ffeef2;padding:12px 20px;border-radius:999px;
+  font-size:.88rem;font-weight:700;box-shadow:0 10px 26px rgba(0,0,0,.28);
+  opacity:0;transform:translateY(-14px);transition:.35s ease;max-width:100%;text-align:center;
+}
+.toast.visible{opacity:1;transform:none}
+
+/* Corazones al tocar la pantalla */
+.corazon-toque{
+  position:fixed;z-index:380;pointer-events:none;font-size:1.15rem;line-height:1;
+  animation:corazonSube .85s ease-out forwards;will-change:transform,opacity;
+}
+@keyframes corazonSube{
+  0%{opacity:0;transform:translateY(0) scale(.4) rotate(0deg)}
+  25%{opacity:1}
+  100%{opacity:0;transform:translateY(-95px) scale(1.2) rotate(var(--rot,20deg))}
+}
+
+/* Regalo del día 25 */
+.regalo-caja{text-align:center;padding:8px 0}
+.regalo-caja .regalo-emoji{font-size:4.2rem;line-height:1;display:inline-block;animation:latido 1.4s ease-in-out infinite}
+.regalo-caja p{margin-top:12px;font-weight:700;color:var(--texto-suave)}
+
+/* ════════════════════════════════════════════════
+   11) RESPONSIVE Y ACCESIBILIDAD
+   ════════════════════════════════════════════════ */
+@media (min-width:560px){
+  .titulo-hero{font-size:3.1rem}
+  .titulo-seccion{font-size:2.4rem}
+  .rejilla-calendario{gap:11px}
+}
+/* Respeto por quienes prefieren menos movimiento */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms !important;animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;scroll-behavior:auto !important;
+  }
+}
+</style>
+</head>
+<body>
+<!-- Luces navideñas del borde superior (se generan con JS) -->
+<div class="luces" id="lucesNavidad" aria-hidden="true"></div>
+
+<!-- Lienzos decorativos: nieve y corazones (fondo) / confeti (frente) -->
+<canvas id="lienzoFondo" aria-hidden="true"></canvas>
+<canvas id="lienzoConfeti" aria-hidden="true"></canvas>
+
+<!-- Botón de música (solo visible si CONFIG.cancionURL tiene valor) -->
+<button id="btnMusica" class="btn-musica" hidden aria-pressed="false" aria-label="Activar o pausar la música">🔊</button>
+
+<main id="app">
+
+  <!-- ═══════════ A) PANTALLA DE BIENVENIDA ═══════════ -->
+  <section class="pantalla activa" data-nombre="inicio" aria-label="Inicio">
+    <div class="hero">
+      <p class="hero-sobre" id="heroSobre"></p>
+      <h1 class="titulo-hero" id="tituloHero"></h1>
+      <p class="hero-texto" id="heroTexto"></p>
+      <button class="btn btn-primario btn-brillo btn-grande" id="btnEmpezar">
+        Empezar mi aventura de amor 💖
+      </button>
+    </div>
+
+    <div class="contador">
+      <h2 class="contador-titulo" id="contadorTitulo">Faltan para la Navidad 🎄</h2>
+      <div class="contador-cajas" id="contadorCajas">
+        <div class="contador-caja"><span class="contador-num" id="cntDias">--</span><span class="contador-etq">Días</span></div>
+        <div class="contador-caja"><span class="contador-num" id="cntHoras">--</span><span class="contador-etq">Horas</span></div>
+        <div class="contador-caja"><span class="contador-num" id="cntMinutos">--</span><span class="contador-etq">Min</span></div>
+        <div class="contador-caja"><span class="contador-num" id="cntSegundos">--</span><span class="contador-etq">Seg</span></div>
+      </div>
+      <p class="contador-mensaje" id="contadorMensaje" hidden></p>
+    </div>
+
+    <!-- Carrusel de fotos: solo se muestra si CONFIG.fotos tiene contenido -->
+    <div class="carrusel" id="carrusel" hidden aria-roledescription="carrusel" aria-label="Fotos de nuestro amor">
+      <div class="carrusel-ventana"><div class="carrusel-pista" id="carruselPista"></div></div>
+      <div class="carrusel-puntos" id="carruselPuntos"></div>
+    </div>
+
+    <div class="inicio-chips">
+      <button class="chip-atajo" data-ir="calendario"><span class="chip-emoji" aria-hidden="true">📅</span><span class="chip-texto">Calendario de amor</span></button>
+      <button class="chip-atajo" data-ir="juegos"><span class="chip-emoji" aria-hidden="true">🎮</span><span class="chip-texto">Jueguitos de amor</span></button>
+      <button class="chip-atajo" data-ir="panchita"><span class="chip-emoji" aria-hidden="true">💌</span><span class="chip-texto">Hablar con Panchita</span></button>
+      <button class="chip-atajo" data-ir="premios"><span class="chip-emoji" aria-hidden="true">🎁</span><span class="chip-texto">Mis premios</span></button>
+    </div>
+
+    <p class="pie-amor" id="pieAmor"></p>
+  </section>
+
+  <!-- ═══════════ B) CALENDARIO DE AMOR ═══════════ -->
+  <section class="pantalla" data-nombre="calendario" aria-label="Calendario de amor">
+    <header class="cabecera-seccion">
+      <span class="ornamento" aria-hidden="true">✦ ❄ ✦</span>
+      <h2 class="titulo-seccion">Calendario de Amor 🎄</h2>
+      <p class="texto-seccion">Una sorpresita escondida detrás de cada casita, del 1 al 25 de diciembre. Ábrelas cuando toque su fecha… ¡la ansiedad no cuenta! 😜</p>
+    </header>
+    <div class="aviso" id="avisoCalendario" hidden role="status"></div>
+    <div class="rejilla-calendario" id="rejillaCalendario" role="list" aria-label="Días del calendario de amor"></div>
+    <p class="leyenda">
+      💌 Carta &nbsp;·&nbsp; 💫 Razón &nbsp;·&nbsp; 🎯 Reto &nbsp;·&nbsp; 🥰 Plan<br>
+      ✨ Frase &nbsp;·&nbsp; 🎟️ Cupón de amor
+    </p>
+  </section>
+
+  <!-- ═══════════ D) MINIJUEGOS DE AMOR ═══════════ -->
+  <section class="pantalla" data-nombre="juegos" aria-label="Juegos de amor">
+    <header class="cabecera-seccion">
+      <span class="ornamento" aria-hidden="true">✦ 🎮 ✦</span>
+      <h2 class="titulo-seccion">Jueguitos de Amor 🎮</h2>
+      <p class="texto-seccion">Cada vez que ganes un jueguito te llevas un boleto 🎟️ para canjear por un antojo en la sección de premios. ¡Tú puedes, mi amor!</p>
+    </header>
+    <div class="rejilla-juegos" id="juegosHub"></div>
+    <div id="juegoVista" hidden>
+      <div class="juego-barra">
+        <button class="btn-volver" id="btnVolverJuego">‹ Juegos</button>
+        <h3 id="juegoTitulo"></h3>
+      </div>
+      <div id="juegoCuerpo"></div>
+    </div>
+  </section>
+
+  <!-- ═══════════ C) CHAT CON PANCHITA ═══════════ -->
+  <section class="pantalla pantalla-chat" data-nombre="panchita" aria-label="Chat con Panchita">
+    <div class="chat">
+      <header class="chat-cabecera">
+        <div class="chat-avatar" aria-hidden="true">
+          <!-- Panchita: la panecita más tierna de Navidad -->
+          <svg viewBox="0 0 64 64" width="40" height="40" role="img" aria-hidden="true">
+            <path d="M18 21 Q30 3 46 18 L44 21 Z" fill="#c62f45"/>
+            <circle cx="44.5" cy="15.5" r="4" fill="#fff"/>
+            <rect x="14" y="19.5" width="37" height="7" rx="3.5" fill="#fff"/>
+            <ellipse cx="32" cy="42" rx="22" ry="18" fill="#EDBB6E"/>
+            <path d="M24 29 q3 -3.4 6 0" stroke="#c98f3d" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <path d="M34 28.6 q3 -3.4 6 0" stroke="#c98f3d" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <circle cx="25" cy="40" r="3" fill="#4a2417"/><circle cx="39" cy="40" r="3" fill="#4a2417"/>
+            <circle cx="26.1" cy="39" r="1" fill="#fff"/><circle cx="40.1" cy="39" r="1" fill="#fff"/>
+            <circle cx="18.5" cy="45.5" r="3.4" fill="#ff9eb0" opacity=".65"/>
+            <circle cx="45.5" cy="45.5" r="3.4" fill="#ff9eb0" opacity=".65"/>
+            <path d="M27 47 Q32 51 37 47" stroke="#4a2417" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="chat-datos">
+          <strong class="chat-nombre" id="chatNombre"></strong>
+          <span class="chat-estado">en línea, horneando cariño 🤎</span>
+        </div>
+        <button class="btn-icono" id="btnLimpiarChat" aria-label="Limpiar la conversación">🧹</button>
+      </header>
+      <div class="chat-mensajes" id="chatMensajes" aria-live="polite" aria-label="Mensajes del chat"></div>
+      <div class="chat-entrada">
+        <input type="text" id="chatInput" class="chat-input" placeholder="Escríbele a Panchita…" autocomplete="off" maxlength="500" aria-label="Mensaje para Panchita">
+        <button class="btn-enviar" id="btnEnviarChat" aria-label="Enviar mensaje a Panchita">➤</button>
+      </div>
+      <p class="chat-nota" id="chatNota"></p>
+    </div>
+  </section>
+
+  <!-- ═══════════ E) PREMIOS ═══════════ -->
+  <section class="pantalla" data-nombre="premios" aria-label="Premios">
+    <header class="cabecera-seccion">
+      <span class="ornamento" aria-hidden="true">✦ 🎁 ✦</span>
+      <h2 class="titulo-seccion" id="tituloPremios"></h2>
+      <p class="texto-seccion">Gana jueguitos, junta boletos y canjéalos por el antojo que más se te antoje 😋 Cuando elijas, tu cupón llega directo al WhatsApp de Luis.</p>
+    </header>
+    <div class="zona-boletos" id="zonaBoletos"></div>
+    <h3 class="subtitulo">Elige tu antojo 🤤</h3>
+    <div class="rejilla-premios" id="rejillaPremios"></div>
+    <h3 class="subtitulo">Mis premios 🏆</h3>
+    <div class="historial" id="historialPremios"></div>
+  </section>
+
+</main>
+
+<!-- Navegación inferior fija tipo app -->
+<nav class="nav-inferior" aria-label="Navegación principal">
+  <button class="nav-boton activo" data-ir="inicio" aria-current="page">
+    <span class="nav-icono" aria-hidden="true">🏠</span><span class="nav-texto">Inicio</span>
+  </button>
+  <button class="nav-boton" data-ir="calendario">
+    <span class="nav-icono" aria-hidden="true">📅</span><span class="nav-texto">Calendario</span>
+  </button>
+  <button class="nav-boton" data-ir="juegos">
+    <span class="nav-icono" aria-hidden="true">🎮</span><span class="nav-texto">Juegos</span>
+  </button>
+  <button class="nav-boton" data-ir="panchita">
+    <span class="nav-icono" aria-hidden="true">💌</span><span class="nav-texto">Panchita</span>
+  </button>
+  <button class="nav-boton" data-ir="premios">
+    <span class="nav-icono" aria-hidden="true">🎁</span><span class="nav-texto">Premios</span>
+  </button>
+</nav>
+
+<!-- Modal propio (nada de alert/confirm/prompt) -->
+<div class="modal-fondo" id="modalFondo" hidden>
+  <div class="modal-caja" role="dialog" aria-modal="true" aria-labelledby="modalTitulo">
+    <button class="modal-cerrar" id="modalCerrar" aria-label="Cerrar ventana">✕</button>
+    <h3 class="modal-titulo" id="modalTitulo"></h3>
+    <div class="modal-contenido" id="modalContenido"></div>
+    <div class="modal-botones" id="modalBotones"></div>
+  </div>
+</div>
+
+<!-- Avisos tipo toast -->
+<div class="zona-toasts" id="zonaToasts" aria-live="polite"></div>
+
+<script>
+'use strict';
+
+/* ══════════════════════════════════════════════════════════════════════
+   1) CONFIGURACIÓN — ✏️ EDITA AQUÍ LO BÁSICO
+   ══════════════════════════════════════════════════════════════════════ */
+const CONFIG = {
+  nombreElla: "Karito",            // El apodo tierno de ella
+  nombreCompleto: "Karol Vanesa",  // Su nombre completo
+  nombreYo: "Luis",                // Tu nombre
+  nombreAsistente: "Panchita",     // El nombre de la asistente del chat
+  whatsappLuis: "573142017108",    // Tu número con código de país, sin + ni espacios
+  formEndpoint: "",                // Opcional: URL de Formspree para recibir mensajes por correo
+  fechaInicioCalendario: "2026-12-01", // Fecha en que arranca el calendario (año-mes-día)
+  fotos: [],                       // Opcional: URLs de fotos nuestras, ej.: ["foto1.jpg", "foto2.jpg"]
+  cancionURL: "",                  // Opcional: URL de una canción (mp3) para ambientar
+  modoPrueba: false,               // Si es true, desbloquea TODOS los días del calendario
+  regaloFinalTexto: ""             // Opcional: la revelación del día 25. Si lo dejas vacío se usa una por defecto
+};
+
+/* ══════════════════════════════════════════════════════════════════════
+   2) DATOS EDITABLES — ✏️ AQUÍ ESTÁN LOS MENSAJES, PREMIOS Y PREGUNTAS
+   (Los textos pueden usar {ella}, {yo}, {asistente} y {nombreCompleto}
+    como apodos mágicos que se reemplazan solos)
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ---- 2.1 Los 25 días del Calendario de Amor ----
+   Tipos disponibles: carta, razon, reto, plan, frase, cupon, final */
+const CALENDARIO = [
+  { tipo:"carta", emoji:"💌", titulo:"Nuestra aventura comienza",
+    texto:"Mi {ella} del alma: hoy empieza nuestra cuenta regresiva hasta la Navidad. Quiero que cada uno de estos 25 días te encuentre con un pedacito de mi amor. Ábrelos con calma: los escribí pensando en ti, en tu risa y en lo afortunado que soy de tenerte. — {yo} ❤️" },
+  { tipo:"razon", emoji:"💫", titulo:"Razón #1",
+    texto:"Razón #1 por la que te amo: porque tu sonrisa tiene una magia especial… convierte mis días grises en mis mejores recuerdos. 😊" },
+  { tipo:"reto", emoji:"🎯", titulo:"Reto lindo",
+    texto:"Reto de hoy: mándame por WhatsApp la canción que más te hace pensar en mí… y escúchala imaginando que te tengo abrazada. 🎵❤️" },
+  { tipo:"cupon", emoji:"🎟️", titulo:"Abrazo XL",
+    texto:"CUPÓN DE AMOR: abrazo XL de 3 minutos, efectivo en cualquier momento en que necesites sentirte en casa. Sin fecha de vencimiento e ilimitado. 🤗" },
+  { tipo:"plan", emoji:"🥰", titulo:"Noche de película",
+    texto:"PLAN DE PAREJA: noche de película con mantita, crispetas y tú dormida en mi hombro a los 15 minutos… y yo siendo el hombre más feliz del mundo. 🍿" },
+  { tipo:"frase", emoji:"✨", titulo:"Frase de hoy",
+    texto:"«Si el amor fuera un regalo, tú serías el lazo que lo hace perfecto.» ✨🎄" },
+  { tipo:"razon", emoji:"💫", titulo:"Razón #2",
+    texto:"Razón #2 por la que te amo: porque me haces reír como nadie, incluso en mis días más difíciles. Contigo hasta la risa sabe mejor. 😄" },
+  { tipo:"carta", emoji:"💌", titulo:"Buenos días, mi amor",
+    texto:"Mi amor: empiezo y termino mis días pensando en ti. Eres mi buenos días y mi abrazo de buenas noches. Gracias por dejarte amar así. — {yo} 💘" },
+  { tipo:"reto", emoji:"🎯", titulo:"Reto lindo",
+    texto:"Reto de hoy: escríbeme 3 cosas que te gusten de mí… yo ya tengo una lista enorme de ti, pero me encantaría leer la tuya. 😏💌" },
+  { tipo:"cupon", emoji:"🎟️", titulo:"Masaje relajante",
+    texto:"CUPÓN DE AMOR: masaje de 20 minutos en hombros y espalda, con manitos calientes y servicio a la habitación. Resérvalo cuando quieras. 💆‍♀️✨" },
+  { tipo:"plan", emoji:"🥰", titulo:"Cita de antojos",
+    texto:"PLAN DE PAREJA: compramos nuestros dulces favoritos y nos sentamos a comerlos mirando el atardecer… o la lluvia: contigo cualquier clima es el clima perfecto. 🌅🧁" },
+  { tipo:"razon", emoji:"💫", titulo:"Razón #3",
+    texto:"Razón #3 por la que te amo: porque me escuchas, me calmas y me apoyas en todo. Contigo los problemas pesan la mitad y las alegrías el doble. 🤍" },
+  { tipo:"carta", emoji:"💌", titulo:"Mitad del camino",
+    texto:"Mi {ella}: vamos por la mitad del camino y quiero que sepas algo: si tuviera que elegirte otra vez, te elegiría en cada diciembre, en cada estación y en cada vida. — {yo} 🎄" },
+  { tipo:"frase", emoji:"✨", titulo:"Frase de hoy",
+    texto:"«No hay invierno que se resista a lo calientico que es quererte.» ☕❤️" },
+  { tipo:"reto", emoji:"🎯", titulo:"Reto lindo",
+    texto:"Reto de hoy: invéntame un apodo nuevo y tierno, y úsalo todo el día… sí, también delante de la gente, sin pena. 😂🐼" },
+  { tipo:"cupon", emoji:"🎟️", titulo:"Desayuno en la cama",
+    texto:"CUPÓN DE AMOR: desayuno en la cama preparado por el chef {yo}. Incluye café como te gusta y una pizca de humo que le da sabor. 🍳🥞" },
+  { tipo:"razon", emoji:"💫", titulo:"Razón #4",
+    texto:"Razón #4 por la que te amo: por tu forma de ver la vida: contigo hasta las cosas más simples se vuelven aventuras. El mundo me encanta cuando lo miro con tus ojos. 👀✨" },
+  { tipo:"plan", emoji:"🥰", titulo:"Chefs por un día",
+    texto:"PLAN DE PAREJA: cocinar juntos una receta nueva. Si nos queda rica, celebramos; si nos queda horrible, también (y pedimos a domicilio). 🍳😂" },
+  { tipo:"carta", emoji:"💌", titulo:"Para tus días nublados",
+    texto:"Mi amor: guarda este mensajito para los días grises. Eres fuerte, eres capaz, eres hermosa y tienes a alguien que te ama con locura. Nunca lo olvides. — {yo} ☔💗" },
+  { tipo:"frase", emoji:"✨", titulo:"Frase de hoy",
+    texto:"«Eres mi persona favorita: la primera a la que quiero contarle todo: lo bueno, lo no tan bueno y lo espectacular.» 🌟" },
+  { tipo:"reto", emoji:"🎯", titulo:"Reto lindo",
+    texto:"Reto de hoy: baila conmigo una canción lenta, aunque sea en la sala y sin música: los dos llevamos el ritmo en el corazón. 💃❤️" },
+  { tipo:"cupon", emoji:"🎟️", titulo:"Cita sorpresa",
+    texto:"CUPÓN DE AMOR: cita sorpresa diseñada por {yo}. Lugar, hora y detalles se revelan al momento de canjearlo. Trae ilusión y ropa cómoda. 🕵️✨" },
+  { tipo:"razon", emoji:"💫", titulo:"Razón #5",
+    texto:"Razón #5 por la que te amo: porque eres mi lugar seguro: donde sea que estés, esa es la parte del mundo donde yo quiero estar. 🏡❤️" },
+  { tipo:"carta", emoji:"💌", titulo:"Víspera de Navidad",
+    texto:"Mi {ella}: mañana es Navidad y confieso que hace rato tengo mi regalo listo… aunque el regalo verdadero llegó a mi vida cuando tú dijiste «sí» a ser mi novia. Mañana te abrazo fuerte y celebramos una Navidad más juntos. — {yo} 🎅❤️" },
+  { tipo:"final", emoji:"🎁", titulo:"¡El gran final!",
+    texto:"El día 25 guarda la revelación de tu regalo de Navidad." }
+];
+
+/* Etiquetas bonitas de cada tipo de sorpresa */
+const ETIQUETAS_TIPO = {
+  carta:"Carta de amor", razon:"Razón por la que te amo", reto:"Reto lindo",
+  plan:"Plan de pareja", frase:"Frase bonita", cupon:"Cupón de amor", final:"Gran final"
+};
+
+/* ---- 2.2 Respuestas de Panchita ----
+   Primero se revisan las palabras clave; si ninguna coincide,
+   se usa una respuesta general al azar. */
+const RESPUESTAS_GENERALES = [
+  "¡Ay, me encanta leerte! {yo} tiene mucha suerte de alguien que escribe con tanto cariño 🥰",
+  "Cuéntame más, mi {ella}: aquí te escucho con el corazón abierto 💗",
+  "Oye, ¿y si le escribes eso mismo a {yo}? Se va a derretir de amor 😍",
+  "¡Jijiji! Eres de lo más linda que hay por ahí ✨",
+  "Mmm… interesante 🤔 lo que no sabes es que {yo} también piensa mucho en ti",
+  "¿Sabes qué? Ustedes dos son mi pareja favorita… ¡y no lo digo porque sea la amiguita de él, es pura envidia sana! 😂💘",
+  "Entre nosotras: los detalles dicen lo que los labios callan… y este detallito de la página dice: «te amo» 😌",
+  "Por aquí me enteré de que eres la mejor parte del día de {yo} (y eso que él ama su café ☕❤️)",
+  "¡Qué bonito escribes! ¿Esto es lo que llaman carta de amor moderna? 💌",
+  "¡Me alegra mucho que estemos charlando! Recuerda: gana un jueguito y te llevas un premio 🎮🎁",
+  "Anotado en mi libretita de cosas lindas que dice mi {ella} 📓💕",
+  "Yo de amor no sé mucho… pero de pan sí 🥐, y te juro que este detalle está más fresquito que pan recién horneado",
+  "Tus palabras huelen a Navidad y a romance 🎄💕",
+  "Shhh… secreto: {yo} revisó esta página mil veces para que te encantara. Se nota, ¿verdad? 😊",
+  "¿Feliz? Siempre contigo. ¿Triste? Jamás conmigo cerca. ¿Siguiente pregunta? 😜",
+  "Me dejas sin palabras… y siendo una panecita, ya es mucho decir 🥖🤭"
+];
+
+const RESPUESTAS_CLAVES = [
+  { palabras:["te amo","te quiero","te adoro","te llevo en el corazon"],
+    respuestas:[
+      "¡Ayyy! 🥰 ¿sabes quién más te ama? {yo}… un montón, un montón, UN MONTÓN 💘",
+      "¡Eso que dijiste se lo repito a {yo} todas las tardes! Él dice que él te ama más… yo creo que es un empate glorioso 😄❤️",
+      "Yo también te quiero muchísimo, mi {ella} 🤎 Tú, {yo} y yo somos un equipito adorable"
+    ]},
+  { palabras:["triste","mal","llorar","llorando","deprim","desanim"],
+    respuestas:[
+      "Ay no, mi niña linda 🥺 Ven acá, respira hondo. ¿Sabes quién te ama? {yo}. ¿Y quién te escucha siempre? yo. No estás sola, nunca 💗",
+      "Los días tristes también se van, mi cielo. Mientras tanto: date un gustito, come algo rico y recuerda que vales muchísimo 🤍",
+      "Cuéntame qué pasa, aquí estoy para escucharte… y si quieres, mándale un mensajito a {yo} con el botoncito de enviar 💌 Seguro va a querer consolarte"
+    ]},
+  { palabras:["regalo","regalar","sorpresa"],
+    respuestas:[
+      "¡La ansiosa! 😜 El 25 de diciembre hay una sorpresa especial esperándote… mientras tanto, gana premios en los jueguitos 🎁",
+      "Si fuera por mí ya te lo contaba… pero {yo} me hizo prometer silencio 🤐✨ Pista: es algo que se abre con el corazón"
+    ]},
+  { palabras:["hambre","antojo","antocito","comida","comer","gustito","dulce"],
+    respuestas:[
+      "¡Antojo detectado! 🚨 Ve a la sección de Juegos, gana un boleto y elige tu antojo en Premios 🍫🍿",
+      "Mmm… ¿chocorramo? ¿papitas? ¿gomitas? ¡Gánate un boleto y me cuentas cuál elegiste! 🥔🍬"
+    ]},
+  { palabras:["te extraño","te extrano","extrañar","extranar","extrañando"],
+    respuestas:[
+      "Awww 🥺 Mándale ese «te extraño» a {yo} con el botoncito de enviar 💌 Le va a alegrar el día entero",
+      "Él también te extraña muchísimo… me lo contó una panecita muy bien informada 🥐❤️"
+    ]},
+  { palabras:["hola","buenas","holi","buenos dias","buenas tardes","buenas noches"],
+    respuestas:[
+      "¡Holaaa mi {ella}! 🥰 ¿Cómo va tu día? Cuéntame todo con confianza",
+      "¡Hola, hola! Qué gusto verte por acá ✨ ¿Qué se te ofrece, mi cielo?"
+    ]},
+  { palabras:["gracias"],
+    respuestas:[
+      "¡No tienes nada que agradecer! Estar aquí para ti es mi labor social favorita 🤎",
+      "Para eso estamos las amigas panecitas 🥐😊"
+    ]},
+  { palabras:["luis"],
+    respuestas:[
+      "¿{yo}? Ah, ese hombre tan lindo que no deja de hablar de ti 🥰",
+      "{yo} es mi cliente favorito: me pagó en cariño (y un poquito de mantequilla) para que te cuide 💘",
+      "Él me contó que eres lo mejor que le ha pasado. Yo solo verifiqué los datos: confirmado ✅❤️"
+    ]},
+  { palabras:["beso","abrazo","abrazos"],
+    respuestas:["¡BESOS Y ABRAZOS VIRTUALES! 😙🤗 {yo} me encargó darte muchos mientras llega"]},
+  { palabras:["navidad","diciembre","arbol","pascua","nochebuena"],
+    respuestas:["¡Se acerca el gran día! 🎄 ¿Ya abriste tu casita de hoy en el calendario? Yo pondría la patita (si tuviera) a que sí ✨"]},
+  { palabras:["panchita","quien eres","que eres","como te llamas"],
+    respuestas:["¡Soy {asistente}! 🥐 La asistente romántica que {yo} dejó al cuidado de hacerte reír y consentirte este diciembre 💛"]},
+  { palabras:["juego","jugar","premio","premios","boleto"],
+    respuestas:["¡A jugar se ha dicho! Ve a la pestañita 🎮 y gánate un boleto para canjear un antojito 🎟️🎁"]},
+  { palabras:["amor"],
+    respuestas:["El amor por acá sobra: {yo} lo siembra todos los días y tú lo riegas sin darte cuenta 💞"]}
+];
+
+/* Mensajitos iniciales de Panchita (la primera vez que se abre el chat) */
+const CHAT_INICIAL = [
+  "¡Holaaa, {ella}! 🥐✨ Soy {asistente}, la amiguita secretita de {yo}. Me dejó al frente de tu regalo de Navidad… ¡es que confía muchísimo en mí! Cuéntame lo que quieras: aquí te escucho con el corazón abierto.",
+  "Un secreto entre nosotras: {yo} va a leer TODO lo que me escribas y te va a responder muy pronto 💌 Así que escríbele bonito, ¿sí? 😌❤️"
+];
+
+/* ---- 2.3 Preguntas del Quiz «¿Qué tanto conoces a Luis?» ----
+   ✏️ Cambia preguntas, opciones y la posición de la respuesta
+   correcta (correcta: 0, 1 o 2). */
+const QUIZ_PREGUNTAS = [
+  { p:"¿Quién es el amor de la vida de {yo}?",
+    opciones:["El Chocorramo 🍫","¡{ella}, obviamente! 💘","Su cama 🛏️"], correcta:1,
+    ok:"¡Exacto! Aunque la cama pelea buen combate, tú ganas siempre 💘",
+    no:"¡Casi! La respuesta era «¡{ella}, obviamente!»… la cama quedó de segundo lugar 😂" },
+  { p:"¿Qué hace {yo} cuando te ve llegar?",
+    opciones:["Sonríe como tonto 😍","Finge indiferencia 😎","Se esconde 🙈"], correcta:0,
+    ok:"¡Claro que sí! Esa sonrisa tonta es tu responsabilidad 😍",
+    no:"¡Nop! La respuesta era «sonríe como tonto»… y no lo niego: le queda hermosa 😄" },
+  { p:"Si {yo} te prepara la comida, lo más probable es que…",
+    opciones:["Salga digna de restaurante 🍽️","Salga con «mucho amor» y un poquito de humo 🔥","Prefiera pedir a domicilio 📦"], correcta:1,
+    ok:"¡JAJA exacto! El amor es el ingrediente secreto (y el humo, el accidental) 🔥💘",
+    no:"Casi… la respuesta era «mucho amor y un poquito de humo». ¡Lo importante es la intención! 😂" },
+  { p:"¿Cuál es el plan favorito de {yo} contigo?",
+    opciones:["Salir de rumba 🎉","Cualquiera, mientras sea contigo 💑","Ir al gimnasio 🏋️"], correcta:1,
+    ok:"¡Exacto! Contigo hasta esperar el bus es un plan romántico 💑",
+    no:"¡Uy, casi! Con tal de estar contigo, cualquier plan es su favorito 💑" },
+  { p:"¿Cuánto ama {yo} a {ella}?",
+    opciones:["Un chocorramo 🍫","Infinito y subiendo 📈❤️","Bastante 🙂"], correcta:1,
+    ok:"¡Exacto! Infinito y sigue subiendo… ya no cabe en la báscula del amor 📈❤️",
+    no:"¡Te quedaste corta! La respuesta era «infinito y subiendo» 📈❤️" },
+  { p:"¿Quién manda en esta relación?",
+    opciones:["{yo} 👑","Tú, y los dos lo sabemos 👸","El gato 🐱"], correcta:1,
+    ok:"¡Exacto! Y {yo} está felizmente de acuerdo 👸💗",
+    no:"JAJA no… la respuesta era «tú, y los dos lo sabemos» 👸 (tranquilo, {yo}, tu secreto está a salvo)" },
+  { p:"¿Qué le regaló {yo} a tu corazón esta Navidad?",
+    opciones:["Una página hecha con todo su amor, donde tú eres la protagonista 💻❤️","Un par de medias 🧦","Nada 🙃"], correcta:0,
+    ok:"¡Exacto! Y ahora mismo estás adentro de ella ✨❤️",
+    no:"¡Nop! La respuesta la tienes en las manos: esta página hecha con todo su amor 💻❤️" }
+];
+
+/* ---- 2.4 Catálogo de premios (los antojos) ---- */
+const PREMIOS_LISTA = [
+  { emoji:"🍫", nombre:"Chocorramo" },
+  { emoji:"🥔", nombre:"Papitas" },
+  { emoji:"🍬", nombre:"Gomitas" },
+  { emoji:"🍪", nombre:"Galletas" },
+  { emoji:"🍫", nombre:"Chocolatina" },
+  { emoji:"🍿", nombre:"Crispetas" },
+  { emoji:"🥤", nombre:"Gaseosa o jugo" },
+  { emoji:"🍦", nombre:"Heladito" },
+  { emoji:"☕", nombre:"Chocolate calientico" },
+  { emoji:"🧁", nombre:"Ponqué navideño" }
+];
+
+/* ---- 2.5 Tarjetas de «Rasca y gana» ----
+   Las que tienen boleto:true regalan un boleto de premio. */
+const RASCA_PREMIOS = [
+  { texto:"Hoy el universo (y {yo}) quieren recordarte: eres hermosa, eres valiente y eres muy amada ❤️" },
+  { texto:"¡BOLETO ESPECIAL! 🎟️ Ganaste un boleto de premio: ¡corre a la sección de Premios y elige tu antojo!", boleto:true },
+  { texto:"Cupón secreto: un beso robado de parte de {yo}, canjeable al verlo 😘" },
+  { texto:"Eres la razón por la que {yo} sonríe sin motivo aparente 😊" },
+  { texto:"Si los besos fueran copos de nieve, hoy te estaría nevando besos ❄️😘" },
+  { texto:"¡BOLETO ESPECIAL! 🎟️ Otro boletito de amor para canjear antojos: ¡a la sección de Premios!", boleto:true },
+  { texto:"Recuerda: ganes o pierdas los juegos, con {yo} ya ganaste el premio gordo 🏆❤️" },
+  { texto:"Algo huele a amor… ah no, soy yo: {asistente}, horneada con cariño 🥐💛" },
+  { texto:"¡BOLETO ESPECIAL! 🎟️ Boletito sorpresa para ti: ¡elige tu premio favorito!", boleto:true },
+  { texto:"Mensaje directo del corazón de {yo}: «te extraño más de lo que el pan extraña a la mantequilla» 🥐💛" }
+];
+/* ══════════════════════════════════════════════════════════════════════
+   3) UTILIDADES PEQUEÑAS Y BONITAS
+   ══════════════════════════════════════════════════════════════════════ */
+const $ = (sel) => document.querySelector(sel);
+const reduceMovimiento = (function(){
+  try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; }
+})();
+
+/* Reemplaza los apodos mágicos {ella}, {yo}, {asistente} y {nombreCompleto} */
+function f(texto){
+  return String(texto)
+    .split('{ella}').join(CONFIG.nombreElla)
+    .split('{yo}').join(CONFIG.nombreYo)
+    .split('{asistente}').join(CONFIG.nombreAsistente)
+    .split('{nombreCompleto}').join(CONFIG.nombreCompleto);
+}
+function aleatorio(lista){ return lista[Math.floor(Math.random()*lista.length)]; }
+/* Elige una respuesta distinta a la anterior (para no repetir) */
+let ultimaRespuestaPanchita = '';
+function aleatorioDistinto(lista){
+  if(lista.length<2) return lista[0];
+  let elegida = aleatorio(lista);
+  let intentos = 0;
+  while(elegida===ultimaRespuestaPanchita && intentos<6){ elegida=aleatorio(lista); intentos++; }
+  return elegida;
+}
+function vibrar(patron){ try{ if(navigator.vibrate) navigator.vibrate(patron); }catch(e){} }
+function horaBonita(){ return new Date().toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'}); }
+function hoyISO(){
+  const d=new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function fechaBonita(fechaISO){
+  try{
+    const [a,m,d]=fechaISO.split('-').map(Number);
+    return new Date(a,m-1,d).toLocaleDateString('es-CO',{day:'numeric',month:'long',year:'numeric'});
+  }catch(e){ return fechaISO; }
+}
+
+/* Almacenamiento seguro: si localStorage falla, usamos la memoria
+   (la página sigue funcionando aunque el navegador bloquee el almacenamiento) */
+const memoriaRespaldo = {};
+function guardar(clave, valor){
+  try{ localStorage.setItem(clave, JSON.stringify(valor)); }
+  catch(e){ memoriaRespaldo[clave]=valor; }
+}
+function leer(clave, porDefecto){
+  try{
+    const bruto = localStorage.getItem(clave);
+    if(bruto===null) return porDefecto;
+    return JSON.parse(bruto);
+  }catch(e){
+    return (clave in memoriaRespaldo) ? memoriaRespaldo[clave] : porDefecto;
+  }
+}
+
+/* Avisos tipo toast (nada de alert) */
+function mostrarToast(texto, icono){
+  const zona=$('#zonaToasts');
+  const t=document.createElement('div');
+  t.className='toast';
+  const i=document.createElement('span');
+  i.textContent=icono||'💕';
+  i.setAttribute('aria-hidden','true');
+  t.appendChild(i);
+  t.appendChild(document.createTextNode(' '+texto));
+  zona.appendChild(t);
+  requestAnimationFrame(()=>t.classList.add('visible'));
+  setTimeout(()=>{ t.classList.remove('visible'); setTimeout(()=>t.remove(),400); },2700);
+}
+
+/* Modal propio (nada de confirm ni prompt) */
+let focoAnteriorModal=null;
+function abrirModal(opciones){
+  const fondo=$('#modalFondo'), titulo=$('#modalTitulo'), contenido=$('#modalContenido'), botones=$('#modalBotones');
+  focoAnteriorModal = document.activeElement;
+  titulo.textContent = opciones.titulo||'';
+  contenido.innerHTML = opciones.html||'';
+  botones.innerHTML='';
+  (opciones.botones&&opciones.botones.length ? opciones.botones : [{texto:'Cerrar ❤️'}]).forEach(def=>{
+    const b=document.createElement('button');
+    b.className='btn '+(def.tipo==='primario'?'btn-primario':'btn-suave');
+    b.textContent=def.texto;
+    b.addEventListener('click',()=>{
+      let mantener=false;
+      if(def.accion){ if(def.accion()===false) mantener=true; }
+      if(!mantener) cerrarModal();
+    });
+    botones.appendChild(b);
+  });
+  fondo.hidden=false;
+  requestAnimationFrame(()=>fondo.classList.add('visible'));
+  const primerBoton=botones.querySelector('button');
+  if(primerBoton) setTimeout(()=>primerBoton.focus(),80);
+}
+function cerrarModal(){
+  const fondo=$('#modalFondo');
+  fondo.classList.remove('visible');
+  setTimeout(()=>{ fondo.hidden=true; },300);
+  if(focoAnteriorModal && focoAnteriorModal.focus) focoAnteriorModal.focus();
+}
+
+/* Traza un corazón con curvas (para canvas) */
+function trazarCorazon(ctx, x, y, s){
+  ctx.beginPath();
+  ctx.moveTo(x, y+s*0.25);
+  ctx.bezierCurveTo(x-s*0.55, y-s*0.35, x-s*1.05, y+s*0.35, x, y+s*0.95);
+  ctx.bezierCurveTo(x+s*1.05, y+s*0.35, x+s*0.55, y-s*0.35, x, y+s*0.25);
+  ctx.closePath();
+}
+
+/* Confeti a petición (victorias, premios y día 25) */
+const confeti={particulas:[],animando:false};
+function lanzarConfeti(cantidad){
+  if(reduceMovimiento) return;
+  const lienzo=$('#lienzoConfeti'), ctx=lienzo.getContext('2d');
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  if(lienzo.width!==Math.floor(innerWidth*dpr)){
+    lienzo.width=Math.floor(innerWidth*dpr); lienzo.height=Math.floor(innerHeight*dpr);
+  }
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const colores=['#e0455f','#f3c96b','#ff8fab','#2f5d48','#fff6ec','#c62f45'];
+  for(let i=0;i<(cantidad||130);i++){
+    confeti.particulas.push({
+      x:Math.random()*innerWidth, y:-20-Math.random()*innerHeight*0.25,
+      vx:(Math.random()-.5)*90, vy:70+Math.random()*170, g:230,
+      rot:Math.random()*6.28, vr:(Math.random()-.5)*10,
+      tam:5+Math.random()*6, color:aleatorio(colores),
+      forma:Math.random()<0.28?'corazon':(Math.random()<0.5?'circulo':'rect')
+    });
+  }
+  if(confeti.animando) return;
+  confeti.animando=true;
+  let ultimo=performance.now();
+  function paso(t){
+    const dt=Math.min(0.05,(t-ultimo)/1000); ultimo=t;
+    ctx.clearRect(0,0,innerWidth,innerHeight);
+    let vivas=0;
+    for(const p of confeti.particulas){
+      if(p.y>innerHeight+40) continue;
+      vivas++;
+      p.vy+=p.g*dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.rot+=p.vr*dt;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot); ctx.fillStyle=p.color;
+      if(p.forma==='rect'){ ctx.fillRect(-p.tam/2,-p.tam*0.7,p.tam,p.tam*1.4); }
+      else if(p.forma==='circulo'){ ctx.beginPath(); ctx.arc(0,0,p.tam/2,0,7); ctx.fill(); }
+      else { trazarCorazon(ctx,0,0,p.tam*1.3); ctx.fill(); }
+      ctx.restore();
+    }
+    if(vivas===0){ confeti.animando=false; confeti.particulas.length=0; ctx.clearRect(0,0,innerWidth,innerHeight); return; }
+    requestAnimationFrame(paso);
+  }
+  requestAnimationFrame(paso);
+}
+
+/* Corazones que brotan donde toca la pantalla */
+function crearCorazonesToque(x,y){
+  if(reduceMovimiento) return;
+  const emojis=['❤️','💖','💕','✨'];
+  for(let i=0;i<3;i++){
+    const c=document.createElement('span');
+    c.className='corazon-toque';
+    c.textContent=aleatorio(emojis);
+    c.style.left=(x+(Math.random()*26-13))+'px';
+    c.style.top=(y-8)+'px';
+    c.style.fontSize=(0.8+Math.random()*0.7)+'rem';
+    c.style.setProperty('--rot',(Math.random()*70-35)+'deg');
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),900);
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   4) NAVEGACIÓN ENTRE SECCIONES
+   ══════════════════════════════════════════════════════════════════════ */
+function mostrarPantalla(nombre){
+  /* Si había un juego corriendo, lo detenemos para ahorrar batería */
+  if(nombre!=='juegos' && !$('#juegoVista').hidden) cerrarJuego();
+  document.querySelectorAll('.pantalla').forEach(p=>{
+    p.classList.toggle('activa', p.dataset.nombre===nombre);
+  });
+  document.querySelectorAll('.nav-boton').forEach(b=>{
+    const activo=b.dataset.ir===nombre;
+    b.classList.toggle('activo',activo);
+    if(activo) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current');
+  });
+  window.scrollTo(0,0);
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   5) PANTALLA DE INICIO: contador y carrusel
+   ══════════════════════════════════════════════════════════════════════ */
+function iniciarContador(){
+  const els={d:$('#cntDias'),h:$('#cntHoras'),m:$('#cntMinutos'),s:$('#cntSegundos')};
+  const cajas=$('#contadorCajas'), mensaje=$('#contadorMensaje'), titulo=$('#contadorTitulo');
+  function actualizar(){
+    const ahora=new Date();
+    const navidad=new Date(ahora.getFullYear(),11,25,0,0,0);
+    const finNavidad=new Date(ahora.getFullYear(),11,26,0,0,0);
+    if(ahora>=navidad && ahora<finNavidad){
+      cajas.hidden=true; mensaje.hidden=false;
+      titulo.textContent='¡Es Navidad! 🎄';
+      mensaje.textContent='¡HOY ES NAVIDAD! Corre a abrir el día 25 de tu calendario, mi amor ❤️';
+      return;
+    }
+    let objetivo=navidad;
+    if(ahora>=finNavidad) objetivo=new Date(ahora.getFullYear()+1,11,25,0,0,0);
+    let diff=Math.max(0,objetivo-ahora);
+    const d=Math.floor(diff/86400000); diff-=d*86400000;
+    const h=Math.floor(diff/3600000); diff-=h*3600000;
+    const m=Math.floor(diff/60000); diff-=m*60000;
+    const s=Math.floor(diff/1000);
+    els.d.textContent=d;
+    els.h.textContent=String(h).padStart(2,'0');
+    els.m.textContent=String(m).padStart(2,'0');
+    els.s.textContent=String(s).padStart(2,'0');
+  }
+  actualizar();
+  setInterval(actualizar,1000);
+}
+
+/* Carrusel de fotos: solo se arma si CONFIG.fotos tiene contenido */
+function iniciarCarrusel(){
+  if(!Array.isArray(CONFIG.fotos) || CONFIG.fotos.length===0) return;
+  const carrusel=$('#carrusel'), pista=$('#carruselPista'), puntos=$('#carruselPuntos');
+  carrusel.hidden=false;
+  let indice=0, temporizador=null;
+  CONFIG.fotos.forEach((url,i)=>{
+    const img=document.createElement('img');
+    img.src=url; img.alt='Recuerdo '+(i+1)+' de '+CONFIG.nombreElla+' y '+CONFIG.nombreYo;
+    img.loading='lazy';
+    pista.appendChild(img);
+    const punto=document.createElement('button');
+    punto.className='carrusel-punto';
+    punto.setAttribute('aria-label','Ver la foto '+(i+1));
+    punto.addEventListener('click',()=>irA(i,true));
+    puntos.appendChild(punto);
+  });
+  const total=()=>pista.children.length;
+  function irA(i,manual){
+    indice=((i%total())+total())%total();
+    pista.style.transform='translateX(-'+(indice*100)+'%)';
+    [...puntos.children].forEach((p,j)=>p.classList.toggle('activo',j===indice));
+    if(manual) reiniciar();
+  }
+  function reiniciar(){ clearInterval(temporizador); temporizador=setInterval(()=>irA(indice+1),4500); }
+  /* Deslizamiento con el dedo */
+  let xInicio=null;
+  carrusel.addEventListener('touchstart',e=>{ xInicio=e.touches[0].clientX; clearInterval(temporizador); },{passive:true});
+  carrusel.addEventListener('touchend',e=>{
+    if(xInicio===null) return;
+    const delta=e.changedTouches[0].clientX-xInicio;
+    if(Math.abs(delta)>40) irA(delta<0?indice+1:indice-1,true);
+    else reiniciar();
+    xInicio=null;
+  },{passive:true});
+  irA(0,false); reiniciar();
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   6) CALENDARIO DE AMOR (del 1 al 25 de diciembre)
+   ══════════════════════════════════════════════════════════════════════ */
+function anioCalendario(){
+  try{ return new Date(CONFIG.fechaInicioCalendario+'T00:00:00').getFullYear(); }
+  catch(e){ return new Date().getFullYear(); }
+}
+function diaDesbloqueado(dia){
+  if(CONFIG.modoPrueba) return true;
+  const ahora=new Date();
+  const hoyPuro=new Date(ahora.getFullYear(),ahora.getMonth(),ahora.getDate());
+  const fechaDia=new Date(anioCalendario(),11,dia);
+  return hoyPuro>=fechaDia;
+}
+function esDiaDeHoy(dia){
+  const ahora=new Date();
+  return ahora.getMonth()===11 && ahora.getDate()===dia;
+}
+
+function renderizarCalendario(){
+  const rejilla=$('#rejillaCalendario');
+  const abiertos=leer('rk_diasAbiertos',[]);
+  rejilla.innerHTML='';
+  for(let dia=1; dia<=25; dia++){
+    const abierta=abiertos.includes(dia);
+    const desbloqueada=diaDesbloqueado(dia);
+    const casilla=document.createElement('button');
+    casilla.setAttribute('role','listitem');
+    casilla.className='casilla '+
+      (abierta?'casilla-abierta':(desbloqueada?'casilla-disponible':'casilla-bloqueada'));
+    let etiqueta='Día '+dia;
+    if(abierta){ etiqueta+=', ya abierto: '+ETIQUETAS_TIPO[CALENDARIO[dia-1].tipo]; }
+    else if(desbloqueada){ etiqueta+=', ¡disponible para abrir!'; }
+    else{ etiqueta+=', todavía bloqueado'; }
+    casilla.setAttribute('aria-label',etiqueta);
+    const num=document.createElement('span');
+    num.className='casilla-num'; num.textContent=dia;
+    const emo=document.createElement('span');
+    emo.className='casilla-emoji';
+    if(abierta){ emo.textContent=CALENDARIO[dia-1].emoji; }
+    else{ emo.textContent='🎁'; }
+    casilla.appendChild(num); casilla.appendChild(emo);
+    if(!abierta && !desbloqueada){
+      const candado=document.createElement('span');
+      candado.className='casilla-candado'; candado.textContent='🔒';
+      candado.setAttribute('aria-hidden','true');
+      casilla.appendChild(candado);
+    }
+    if(!abierta && desbloqueada && esDiaDeHoy(dia)){
+      const hoy=document.createElement('span');
+      hoy.className='badge-hoy'; hoy.textContent='HOY';
+      casilla.appendChild(hoy);
+    }
+    casilla.addEventListener('click',()=>manejarCasilla(dia,casilla));
+    rejilla.appendChild(casilla);
+  }
+  /* Aviso si aún no arranca diciembre */
+  const aviso=$('#avisoCalendario');
+  const ahora=new Date();
+  const inicio=new Date(anioCalendario(),11,1);
+  const hoyPuro=new Date(ahora.getFullYear(),ahora.getMonth(),ahora.getDate());
+  if(!CONFIG.modoPrueba && hoyPuro<inicio){
+    aviso.hidden=false;
+    aviso.textContent='El calendario arranca el 1 de diciembre 🎄 ¡Paciencia, mi cielo!';
+  } else { aviso.hidden=true; }
+}
+
+function manejarCasilla(dia,casilla){
+  const abiertos=leer('rk_diasAbiertos',[]);
+  if(!abiertos.includes(dia)){
+    if(!diaDesbloqueado(dia)){
+      /* Día futuro: mensajito tierno de «aún no» */
+      vibrar(60);
+      casilla.classList.remove('casilla-animar');
+      void casilla.offsetWidth; /* reinicia la animación */
+      casilla.classList.add('casilla-animar');
+      mostrarToast('¡Aún no, ansiosa! 😜','🔒');
+      return;
+    }
+    /* Primera vez que abre el día: se guarda */
+    abiertos.push(dia);
+    guardar('rk_diasAbiertos',abiertos);
+    lanzarConfeti(70);
+    vibrar(30);
+    renderizarCalendario();
+    mostrarDia(dia,true);
+  } else {
+    mostrarDia(dia,false);
+  }
+}
+
+function mostrarDia(dia,primeraVez){
+  const dato=CALENDARIO[dia-1];
+  if(dato.tipo==='final'){ mostrarDia25(primeraVez); return; }
+  const esCupon=dato.tipo==='cupon';
+  const cuerpo =
+    '<div class="dia-emoji" aria-hidden="true">'+dato.emoji+'</div>'+
+    '<span class="etiqueta-tipo">'+ETIQUETAS_TIPO[dato.tipo]+'</span>'+
+    '<h4 class="dia-titulo">'+f(dato.titulo)+'</h4>'+
+    (esCupon
+      ? '<div class="cupon-marco"><p class="dia-texto">'+f(dato.texto)+'</p></div>'
+      : '<p class="dia-texto">'+f(dato.texto)+'</p>');
+  abrirModal({
+    titulo:'Día '+dia+' de diciembre',
+    html:cuerpo,
+    botones:[{texto:'Guardar en mi corazón ❤️',tipo:'primario'}]
+  });
+}
+
+/* El gran final del día 25: revelación del regalo de Navidad */
+function mostrarDia25(primeraVez){
+  const textoRegalo=f(CONFIG.regaloFinalTexto || '¡Tu regalo de Navidad te espera! Búscalo con '+CONFIG.nombreYo+' y reclámalo con un abrazo gigante 🎁');
+  abrirModal({
+    titulo:'🎄 ¡El gran día llegó! 🎄',
+    html:
+      '<div class="regalo-caja">'+
+        '<span class="regalo-emoji" aria-hidden="true">🎁</span>'+
+        '<p>Hay algo muy especial esperándote, '+CONFIG.nombreElla+'…</p>'+
+      '</div>',
+    botones:[{
+      texto:'Abrir mi regalo ❤️', tipo:'primario',
+      accion:function(){
+        abrirModal({
+          titulo:'¡Feliz Navidad, '+CONFIG.nombreElla+'! ❤️',
+          html:
+            '<div class="dia-emoji" aria-hidden="true">💝</div>'+
+            '<p class="dia-texto"><strong>'+textoRegalo+'</strong></p>'+
+            '<p class="dia-texto" style="margin-top:12px">Te amo, '+CONFIG.nombreCompleto+'.<br>— '+CONFIG.nombreYo+' 🎅❤️</p>',
+          botones:[{texto:'Con todo mi amor 🥰',tipo:'primario'}]
+        });
+        lanzarConfeti(240);
+        vibrar([80,60,80,60,140]);
+        return false; /* mantiene abierto el nuevo modal de la revelación */
+      }
+    }]
+  });
+}
+/* ══════════════════════════════════════════════════════════════════════
+   7) CHAT CON PANCHITA
+   ══════════════════════════════════════════════════════════════════════ */
+let historialChat = leer('rk_chat', null);
+
+function normalizar(texto){
+  return String(texto).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+}
+function generarRespuesta(texto){
+  const n=normalizar(texto);
+  for(const grupo of RESPUESTAS_CLAVES){
+    if(grupo.palabras.some(p=>n.includes(normalizar(p)))){
+      return f(aleatorioDistinto(grupo.respuestas));
+    }
+  }
+  return f(aleatorioDistinto(RESPUESTAS_GENERALES));
+}
+
+/* Crea el DOM de una burbuja de forma segura (los mensajes de ella
+   se insertan como texto, nunca como HTML) */
+function agregarMensajeDOM(mensaje, animar){
+  const cont=$('#chatMensajes');
+  const burbuja=document.createElement('div');
+  burbuja.className='burbuja '+(mensaje.de==='ella'?'burbuja-mia':'burbuja-panchita');
+  if(animar) burbuja.style.animation='aparecer .3s ease both';
+  const texto=document.createElement('span');
+  texto.textContent=mensaje.texto;
+  burbuja.appendChild(texto);
+  const hora=document.createElement('span');
+  hora.className='burbuja-hora'; hora.textContent=mensaje.hora;
+  burbuja.appendChild(hora);
+  if(mensaje.de==='ella'){
+    /* Botón claro para enviarle ese mensaje a Luis por WhatsApp */
+    const enviar=document.createElement('button');
+    enviar.className='btn-enviar-luis';
+    enviar.type='button';
+    enviar.dataset.texto=mensaje.texto;
+    enviar.setAttribute('aria-label','Enviar este mensaje a '+CONFIG.nombreYo+' por WhatsApp');
+    enviar.textContent='💌 Enviar a '+CONFIG.nombreYo;
+    burbuja.appendChild(enviar);
+  }
+  cont.appendChild(burbuja);
+  cont.scrollTop=cont.scrollHeight;
+}
+
+function mostrarEscribiendo(){
+  const cont=$('#chatMensajes');
+  const d=document.createElement('div');
+  d.className='burbuja burbuja-panchita escribiendo';
+  d.id='escribiendo';
+  d.setAttribute('aria-label',CONFIG.nombreAsistente+' está escribiendo');
+  d.innerHTML='<span></span><span></span><span></span>';
+  cont.appendChild(d);
+  cont.scrollTop=cont.scrollHeight;
+}
+function quitarEscribiendo(){ const d=$('#escribiendo'); if(d) d.remove(); }
+
+function guardarChat(){
+  /* Guardamos máximo los últimos 200 mensajes para no llenar el almacenamiento */
+  if(historialChat.length>200) historialChat=historialChat.slice(-200);
+  guardar('rk_chat',historialChat);
+}
+function iniciarChat(){
+  if(!Array.isArray(historialChat) || historialChat.length===0){
+    historialChat=CHAT_INICIAL.map(t=>({de:'panchita',texto:f(t),hora:horaBonita()}));
+    guardarChat();
+  }
+  const cont=$('#chatMensajes');
+  cont.innerHTML='';
+  historialChat.forEach(m=>agregarMensajeDOM(m,false));
+  cont.scrollTop=cont.scrollHeight;
+}
+function enviarMensajeChat(){
+  const entrada=$('#chatInput');
+  const texto=entrada.value.trim();
+  if(!texto) return;
+  const mensaje={de:'ella',texto:texto,hora:horaBonita()};
+  historialChat.push(mensaje); guardarChat();
+  agregarMensajeDOM(mensaje,true);
+  entrada.value='';
+  mostrarEscribiendo();
+  setTimeout(function(){
+    quitarEscribiendo();
+    const respuesta={de:'panchita',texto:generarRespuesta(texto),hora:horaBonita()};
+    ultimaRespuestaPanchita=respuesta.texto;
+    historialChat.push(respuesta); guardarChat();
+    agregarMensajeDOM(respuesta,true);
+    vibrar(15);
+  }, 700+Math.random()*900);
+}
+function limpiarChat(){
+  abrirModal({
+    titulo:'¿Limpiar nuestro chat?',
+    html:'Se borrará toda la conversación con '+CONFIG.nombreAsistente+'… aunque quizá '+CONFIG.nombreYo+' quiera enterarse de lo lindo que escribes 😅',
+    botones:[
+      {texto:'Mejor no 😅'},
+      {texto:'Sí, limpiar ✨',tipo:'primario',accion:function(){
+        historialChat=CHAT_INICIAL.map(t=>({de:'panchita',texto:f(t),hora:horaBonita()}));
+        guardarChat(); iniciarChat();
+        mostrarToast('Chat limpiecito como tu sonrisa ✨','🧹');
+      }}
+    ]
+  });
+}
+
+/* Enlaces de WhatsApp y envío opcional a Formspree */
+function abrirWhatsApp(mensaje){
+  const url='https://wa.me/'+CONFIG.whatsappLuis+'?text='+encodeURIComponent(mensaje);
+  try{
+    const ventana=window.open(url,'_blank');
+    if(!ventana) window.location.href=url;
+  }catch(e){ window.location.href=url; }
+}
+async function enviarAFormulario(texto){
+  try{
+    const respuesta=await fetch(CONFIG.formEndpoint,{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Accept':'application/json'},
+      body:JSON.stringify({
+        de:CONFIG.nombreCompleto, para:CONFIG.nombreYo,
+        via:CONFIG.nombreAsistente, mensaje:texto, fecha:new Date().toISOString()
+      })
+    });
+    if(respuesta.ok) mostrarToast('Mensaje entregado ✅','💌');
+    else throw new Error('Respuesta no ok');
+  }catch(e){
+    mostrarToast('No pude enviarlo por internet… pero tu WhatsApp sí funciona 💛','⚠️');
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   8) BOLETOS Y PREMIOS
+   ══════════════════════════════════════════════════════════════════════ */
+/* Entrega un boleto si el juego no dio boleto hoy (máximo 1 por juego al día) */
+function otorgarBoleto(claveJuego, nombreJuego){
+  const hoy=hoyISO();
+  const dias=leer('rk_diasJuego',{});
+  if(dias[claveJuego]===hoy) return false;
+  dias[claveJuego]=hoy;
+  guardar('rk_diasJuego',dias);
+  const boletos=leer('rk_boletos',[]);
+  boletos.push({juego:nombreJuego,fecha:hoy,id:Date.now()+'-'+Math.random().toString(36).slice(2,6)});
+  guardar('rk_boletos',boletos);
+  return true;
+}
+function generarCodigoPremio(){
+  const premios=leer('rk_premios',[]);
+  const prefijo=(CONFIG.nombreElla||'AMOR').toUpperCase().replace(/[^A-Z0-9]/g,'')||'AMOR';
+  const letras='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  let codigo='';
+  do{
+    codigo=prefijo+'-';
+    for(let i=0;i<4;i++) codigo+=letras[Math.floor(Math.random()*letras.length)];
+  }while(premios.some(p=>p.codigo===codigo));
+  return codigo;
+}
+
+function actualizarPremios(){
+  const boletos=leer('rk_boletos',[]);
+  const premios=leer('rk_premios',[]);
+  /* Zona de boletos */
+  const zona=$('#zonaBoletos');
+  if(boletos.length===0){
+    zona.innerHTML=
+      '<div class="boleto-vacio">'+
+        'Aún no tienes boletos 🎟️<br>Gana un jueguito en la pestañita <b>🎮 Juegos</b> '+
+        'y vuelve aquí a canjearlo por un antojo. ¡Tú puedes, '+CONFIG.nombreElla+'!'+
+      '</div>';
+  } else {
+    let html='<div class="tarjeta-boleto"><span class="boleto-emoji" aria-hidden="true">🎟️</span>'+
+      '<div><strong>Tienes '+boletos.length+' boleto'+(boletos.length>1?'s':'')+' de premio</strong>'+
+      '<small>Elige tu antojo aquí abajo 👇</small></div></div>';
+    zona.innerHTML=html;
+  }
+  /* Catálogo de premios */
+  const rejilla=$('#rejillaPremios');
+  rejilla.innerHTML='';
+  PREMIOS_LISTA.forEach(premio=>{
+    const carta=document.createElement('article');
+    carta.className='premio-carta';
+    const emoji=document.createElement('span');
+    emoji.className='premio-emoji'; emoji.textContent=premio.emoji; emoji.setAttribute('aria-hidden','true');
+    const nombre=document.createElement('span');
+    nombre.className='premio-nombre'; nombre.textContent=premio.nombre;
+    const boton=document.createElement('button');
+    boton.className='btn btn-primario';
+    boton.textContent='Elegir';
+    boton.disabled=boletos.length===0;
+    boton.setAttribute('aria-label','Elegir '+premio.nombre+' con un boleto');
+    boton.addEventListener('click',()=>elegirPremio(premio));
+    carta.appendChild(emoji); carta.appendChild(nombre); carta.appendChild(boton);
+    rejilla.appendChild(carta);
+  });
+  /* Historial de premios */
+  const historial=$('#historialPremios');
+  historial.innerHTML='';
+  if(premios.length===0){
+    historial.innerHTML='<p class="historial-vacio">Aquí aparecerán tus premios ganados 🏆<br>El primero va con mucha ilusión.</p>';
+    return;
+  }
+  [...premios].reverse().forEach(p=>{
+    const item=document.createElement('div');
+    item.className='historial-item';
+    const emoji=document.createElement('span');
+    emoji.className='historial-emoji'; emoji.textContent=p.emoji; emoji.setAttribute('aria-hidden','true');
+    const info=document.createElement('div');
+    info.className='historial-info';
+    info.innerHTML='<strong>'+p.premio+'</strong>'+
+      '<span>Código: '+p.codigo+'</span>'+
+      '<span>'+fechaBonita(p.fecha)+' · Juego: '+p.juego+'</span>';
+    item.appendChild(emoji); item.appendChild(info);
+    if(p.estado==='reclamado'){
+      const chip=document.createElement('span');
+      chip.className='estado-chip estado-reclamado';
+      chip.textContent='Reclamado ✅';
+      item.appendChild(chip);
+    } else {
+      const reclamar=document.createElement('button');
+      reclamar.className='btn btn-primario';
+      reclamar.textContent='Reclamar 🎁';
+      reclamar.setAttribute('aria-label','Reclamar '+p.premio+' con '+CONFIG.nombreYo+' por WhatsApp');
+      reclamar.addEventListener('click',()=>reclamarPremio(p.codigo));
+      item.appendChild(reclamar);
+    }
+    historial.appendChild(item);
+  });
+}
+
+function elegirPremio(premio){
+  const boletos=leer('rk_boletos',[]);
+  if(boletos.length===0){ mostrarToast('Primero gánate un boleto en Juegos 🎮','🎟️'); return; }
+  abrirModal({
+    titulo:'¿Segurita? 🥺',
+    html:'¿Quieres canjear uno de tus boletos por <strong>'+premio.emoji+' '+premio.nombre+'</strong>?',
+    botones:[
+      {texto:'Mejor otro'},
+      {texto:'¡Sí, lo quiero! 💖',tipo:'primario',accion:function(){ canjearPremio(premio); }}
+    ]
+  });
+}
+function canjearPremio(premio){
+  const boletos=leer('rk_boletos',[]);
+  if(boletos.length===0) return;
+  const boletoUsado=boletos.shift(); /* el boleto se gasta: nunca se usa dos veces */
+  guardar('rk_boletos',boletos);
+  const premios=leer('rk_premios',[]);
+  const nuevoPremio={
+    premio:premio.nombre, emoji:premio.emoji,
+    juego:boletoUsado.juego, codigo:generarCodigoPremio(),
+    fecha:hoyISO(), estado:'pendiente'
+  };
+  premios.push(nuevoPremio);
+  guardar('rk_premios',premios);
+  actualizarPremios();
+  lanzarConfeti(150);
+  vibrar([60,40,80]);
+  abrirModal({
+    titulo:'¡Cupón de premio! 🎟️',
+    html:
+      '<div class="cupon">'+
+        '<div class="cupon-nombre">'+premio.emoji+' '+premio.nombre+'</div>'+
+        '<div class="cupon-codigo">'+nuevoPremio.codigo+'</div>'+
+        '<div class="cupon-fecha">'+fechaBonita(nuevoPremio.fecha)+' · Ganado en: '+nuevoPremio.juego+'</div>'+
+      '</div>'+
+      '<p class="dia-texto" style="margin-top:10px">Enséñaselo a '+CONFIG.nombreYo+' o mándaselo por WhatsApp para reclamarlo 😋</p>',
+    botones:[
+      {texto:'Guardar por ahora'},
+      {texto:'Reclamar con '+CONFIG.nombreYo+' 🎁',tipo:'primario',accion:function(){
+        reclamarPremio(nuevoPremio.codigo);
+      }}
+    ]
+  });
+}
+function reclamarPremio(codigo){
+  const premios=leer('rk_premios',[]);
+  const premio=premios.find(p=>p.codigo===codigo);
+  if(!premio || premio.estado!=='pendiente') return;
+  abrirWhatsApp('🎁 ¡'+CONFIG.nombreElla+' ganó el juego '+premio.juego+' y quiere reclamar su premio: '+premio.premio+'! Código: '+premio.codigo);
+  premio.estado='reclamado';
+  guardar('rk_premios',premios);
+  actualizarPremios();
+  mostrarToast('¡Que lo disfrutes mucho! 🥳','🎉');
+}
+/* ══════════════════════════════════════════════════════════════════════
+   9) MINIJUEGOS DE AMOR
+   ══════════════════════════════════════════════════════════════════════ */
+let detenerJuegoActual=null;   /* cada juego registra aquí su limpieza */
+let juegoActualId=null;        /* para el botón «jugar otra vez» */
+
+function actualizarHub(){
+  const dias=leer('rk_diasJuego',{});
+  const hoy=hoyISO();
+  const info=[
+    {id:'atrapa', emoji:'💘', nombre:'Atrapa corazones', desc:'Corazones que caen del cielo: 30 segundos de ternura.'},
+    {id:'memoria', emoji:'🧠', nombre:'Memoria de amor', desc:'Encuentra las parejas de nuestra historia.'},
+    {id:'quiz', emoji:'💫', nombre:f('¿Qué tanto conoces a {yo}?'), desc:'Preguntitas de verdades, risas y amor.'},
+    {id:'rasca', emoji:'✨', nombre:'Rasca y gana', desc:'Rasca la tarjetita y déjate sorprender.'}
+  ];
+  const hub=$('#juegosHub');
+  hub.innerHTML='';
+  info.forEach(j=>{
+    const carta=document.createElement('article');
+    carta.className='juego-carta';
+    const conseguido=dias[j.id]===hoy;
+    carta.innerHTML=
+      '<span class="juego-emoji" aria-hidden="true">'+j.emoji+'</span>'+
+      '<h3>'+j.nombre+'</h3>'+
+      '<p>'+j.desc+'</p>'+
+      '<span class="boleto-hoy'+(conseguido?' conseguido':'')+'">'+
+        (conseguido?'🎟️ Boleto de hoy: ¡listo!':'🎟️ Boleto de hoy: pendiente')+
+      '</span>';
+    const boton=document.createElement('button');
+    boton.className='btn btn-primario';
+    boton.textContent='Jugar 🎮';
+    boton.setAttribute('aria-label','Jugar a '+j.nombre);
+    boton.addEventListener('click',()=>abrirJuego(j.id));
+    carta.appendChild(boton);
+    hub.appendChild(carta);
+  });
+}
+function abrirJuego(id){
+  juegoActualId=id;
+  $('#juegosHub').hidden=true;
+  $('#juegoVista').hidden=false;
+  JUEGOS[id].montar();
+}
+function cerrarJuego(){
+  if(detenerJuegoActual){ detenerJuegoActual(); detenerJuegoActual=null; }
+  juegoActualId=null;
+  $('#juegoVista').hidden=true;
+  $('#juegosHub').hidden=false;
+  actualizarHub();
+}
+
+/* Pantallas comunes de los juegos */
+function pantallaInstrucciones(opciones){
+  detenerJuegoActual=null;
+  $('#juegoTitulo').textContent=opciones.titulo;
+  $('#juegoCuerpo').innerHTML=
+    '<div class="tarjeta-instrucciones">'+
+      '<div class="instr-emoji" aria-hidden="true">'+opciones.emoji+'</div>'+
+      '<p>'+f(opciones.como)+'</p>'+
+      '<p class="instr-meta">'+f(opciones.metaTexto)+'</p>'+
+      '<button class="btn btn-primario btn-brillo" id="btnJugarYa">¡Jugar! 🎮</button>'+
+    '</div>';
+  $('#btnJugarYa').addEventListener('click',opciones.onJugar);
+}
+function pantallaVictoria(opciones){
+  /* opciones: {clave, nombreJuego, titulo, detalle} */
+  const consiguioBoleto=otorgarBoleto(opciones.clave, opciones.nombreJuego);
+  detenerJuegoActual=null;
+  $('#juegoTitulo').textContent='¡Ganaste! 🏆';
+  $('#juegoCuerpo').innerHTML=
+    '<div class="tarjeta-victoria">'+
+      '<div class="victoria-emoji" aria-hidden="true">🏆</div>'+
+      '<h3>'+f(opciones.titulo)+'</h3>'+
+      '<p>'+f(opciones.detalle)+'</p>'+
+      (consiguioBoleto
+        ? '<div class="boleto-ganado">🎟️ ¡Y ganaste un boleto de premio!<br>Canjéalo por un antojo en la sección <b>Premios</b> 🎁</div>'
+        : '<p class="nota-boleto">Ya ganaste el boleto de este jueguito hoy… ¡vuelve mañana por otro! 🥰 Igual puedes seguir jugando por pura diversión.</p>')+
+      '<div class="botones-juego">'+
+        '<button class="btn btn-suave" id="btnJuegoOtraVez">Jugar otra vez 🔁</button>'+
+        '<button class="btn btn-primario" id="btnJuegoPremios">Ver mis premios 🎁</button>'+
+      '</div>'+
+    '</div>';
+  $('#btnJuegoOtraVez').addEventListener('click',()=>{ if(juegoActualId) JUEGOS[juegoActualId].montar(); });
+  $('#btnJuegoPremios').addEventListener('click',()=>{ cerrarJuego(); mostrarPantalla('premios'); });
+  lanzarConfeti(170);
+  vibrar([60,40,80]);
+  actualizarPremios();
+}
+function pantallaDerrota(opciones){
+  detenerJuegoActual=null;
+  $('#juegoTitulo').textContent='Casi… 😅';
+  $('#juegoCuerpo').innerHTML=
+    '<div class="tarjeta-derrota">'+
+      '<div class="victoria-emoji" aria-hidden="true">🥰</div>'+
+      '<h3>'+f(opciones.titulo)+'</h3>'+
+      '<p>'+f(opciones.detalle)+'</p>'+
+      '<div class="botones-juego">'+
+        '<button class="btn btn-primario" id="btnJuegoReintentar">Intentar otra vez 💪</button>'+
+        '<button class="btn btn-suave" id="btnJuegoVolverHub">Volver a los juegos</button>'+
+      '</div>'+
+    '</div>';
+  $('#btnJuegoReintentar').addEventListener('click',opciones.onReintentar);
+  $('#btnJuegoVolverHub').addEventListener('click',cerrarJuego);
+}
+
+const JUEGOS = {
+
+  /* ─────────── 9.1 Atrapa los corazones ─────────── */
+  atrapa: {
+    meta: 20,
+    duracion: 30,
+    montar(){
+      pantallaInstrucciones({
+        titulo:'Atrapa los corazones',
+        emoji:'💘',
+        como:'Toca los corazones ❤️ que caen del cielo navideño para sumar puntos. Los regalos 🎁 valen doble… ¡pero cuidado con el carbón navideño 🪨, que resta!',
+        metaTexto:'Meta: 20 puntos en 30 segundos ⏱️',
+        onJugar:()=>this.iniciar()
+      });
+    },
+    iniciar(){
+      const self=JUEGOS.atrapa;
+      $('#juegoCuerpo').innerHTML=
+        '<div class="hud"><span>Puntos: <b id="atrapaPuntos">0</b>/'+self.meta+'</span>'+
+        '<span>Tiempo: <b id="atrapaTiempo">'+self.duracion+'</b>s</span></div>'+
+        '<div class="barra-progreso"><i id="atrapaBarra" style="width:0%"></i></div>'+
+        '<div class="zona-canvas" id="atrapaZona"><canvas id="atrapaLienzo" aria-label="Zona de juego: toca los corazones que caen"></canvas></div>'+
+        '<p class="texto-ayuda">Toca los corazones antes de que toquen el suelo 💨</p>';
+      const lienzo=$('#atrapaLienzo'), ctx=lienzo.getContext('2d'), zona=$('#atrapaZona');
+      const dpr=Math.min(window.devicePixelRatio||1,2);
+      const ancho=zona.clientWidth;
+      const alto=Math.min(Math.round(window.innerHeight*0.5),420);
+      lienzo.width=Math.floor(ancho*dpr); lienzo.height=Math.floor(alto*dpr);
+      lienzo.style.height=alto+'px';
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      const EMOJIS={corazon:'❤️',regalo:'🎁',carbon:'🪨'};
+      let objetos=[], flotantes=[], puntos=0, tiempo=self.duracion, corriendo=true;
+      let ultimo=performance.now(), acumulador=0, rafId=0, pausado=false;
+      function actualizarHUD(){
+        const el=$('#atrapaPuntos'); if(el) el.textContent=puntos;
+        const barra=$('#atrapaBarra'); if(barra) barra.style.width=Math.min(100,puntos/self.meta*100)+'%';
+      }
+      function generar(){
+        const azar=Math.random();
+        const tipo= azar<0.16?'carbon' : azar<0.30?'regalo' : 'corazon';
+        objetos.push({x:24+Math.random()*(ancho-48), y:-30, vy:110+Math.random()*95, tam:34+Math.random()*10, tipo, fase:Math.random()*6.28});
+      }
+      function toque(e){
+        const rect=lienzo.getBoundingClientRect();
+        const x=e.clientX-rect.left, y=e.clientY-rect.top;
+        for(let i=objetos.length-1;i>=0;i--){
+          const o=objetos[i];
+          if(Math.hypot(o.x-x,o.y-y) < o.tam*0.62+14){
+            objetos.splice(i,1);
+            if(o.tipo==='carbon'){
+              puntos=Math.max(0,puntos-1);
+              flotantes.push({x,y,txt:'-1',color:'#ff5470',vida:1});
+              vibrar(45);
+              zona.classList.remove('golpe'); void zona.offsetWidth; zona.classList.add('golpe');
+            } else {
+              const pts=o.tipo==='regalo'?2:1;
+              puntos+=pts;
+              flotantes.push({x,y,txt:'+'+pts,color:o.tipo==='regalo'?'#ffd166':'#ff8fab',vida:1});
+            }
+            actualizarHUD();
+            if(puntos>=self.meta) terminar(true);
+            return;
+          }
+        }
+      }
+      function terminar(gano){
+        corriendo=false; cancelAnimationFrame(rafId);
+        lienzo.removeEventListener('pointerdown',toque);
+        detenerJuegoActual=null;
+        if(gano){
+          pantallaVictoria({
+            clave:'atrapa', nombreJuego:'Atrapa los corazones',
+            titulo:'¡Lo lograste, mi amor! 💘',
+            detalle:'Juntaste '+puntos+' puntos antes de que se acabara el tiempo. Eres imparable… igual que mi amor por ti ❤️'
+          });
+        } else {
+          pantallaDerrota({
+            titulo:'¡Uy, casi! 😅',
+            detalle:'Hiciste '+puntos+' de '+self.meta+' puntos. Yo igual estoy orgullosísimo de ti… ¡una vez más y seguro sale! 💪',
+            onReintentar:()=>self.iniciar()
+          });
+        }
+      }
+      function ciclo(t){
+        if(!corriendo) return;
+        rafId=requestAnimationFrame(ciclo);
+        if(document.hidden||pausado){ ultimo=t; return; }
+        const dt=Math.min(0.05,(t-ultimo)/1000); ultimo=t;
+        tiempo-=dt; acumulador+=dt;
+        const intervalo=Math.max(0.36, 0.58-(self.duracion-tiempo)*0.007);
+        if(acumulador>intervalo){ acumulador=0; generar(); }
+        ctx.clearRect(0,0,ancho,alto);
+        for(let i=objetos.length-1;i>=0;i--){
+          const o=objetos[i];
+          o.y+=o.vy*dt; o.x+=Math.sin(t/450+o.fase)*0.5;
+          if(o.y>alto+40){ objetos.splice(i,1); continue; }
+          ctx.font=o.tam+'px "Noto Color Emoji","Segoe UI Emoji",sans-serif';
+          ctx.textAlign='center'; ctx.textBaseline='middle';
+          ctx.fillText(EMOJIS[o.tipo],o.x,o.y);
+        }
+        for(let i=flotantes.length-1;i>=0;i--){
+          const fl=flotantes[i];
+          fl.vida-=dt*1.2; fl.y-=42*dt;
+          if(fl.vida<=0){ flotantes.splice(i,1); continue; }
+          ctx.globalAlpha=Math.max(0,fl.vida);
+          ctx.font='800 20px Nunito,sans-serif';
+          ctx.fillStyle=fl.color;
+          ctx.fillText(fl.txt,fl.x,fl.y);
+          ctx.globalAlpha=1;
+        }
+        const elTiempo=$('#atrapaTiempo');
+        if(elTiempo) elTiempo.textContent=Math.max(0,Math.ceil(tiempo));
+        if(tiempo<=0){ terminar(puntos>=self.meta); return; }
+      }
+      lienzo.addEventListener('pointerdown',toque);
+      detenerJuegoActual=()=>{ corriendo=false; cancelAnimationFrame(rafId); lienzo.removeEventListener('pointerdown',toque); };
+      rafId=requestAnimationFrame(ciclo);
+    }
+  },
+
+  /* ─────────── 9.2 Memoria de amor ─────────── */
+  memoria: {
+    emojis:['🎄','❤️','🍫','🎁','⭐','🧸'],
+    montar(){
+      pantallaInstrucciones({
+        titulo:'Memoria de amor',
+        emoji:'🧠',
+        como:'Voltea las tarjetas y encuentra las 6 parejas de nuestra historia: 🎄❤️🍫🎁⭐🧸. Menos intentos = más amor.',
+        metaTexto:'¿En cuántos intentos las encuentras todas? 💛',
+        onJugar:()=>this.iniciar()
+      });
+    },
+    iniciar(){
+      const self=JUEGOS.memoria;
+      $('#juegoCuerpo').innerHTML=
+        '<div class="hud"><span>Intentos: <b id="memIntentos">0</b></span>'+
+        '<span>Parejas: <b id="memParejas">0</b>/6</span></div>'+
+        '<div class="rejilla-memoria" id="memRejilla"></div>';
+      const rejilla=$('#memRejilla');
+      const barajadas=[...self.emojis,...self.emojis].sort(()=>Math.random()-0.5);
+      let primera=null, bloqueo=false, intentos=0, encontradas=0;
+      barajadas.forEach((emo,i)=>{
+        const carta=document.createElement('button');
+        carta.className='mem-carta';
+        carta.dataset.emoji=emo;
+        carta.setAttribute('aria-label','Carta '+(i+1)+' de 12, oculta');
+        carta.innerHTML=
+          '<span class="mem-interior">'+
+            '<span class="mem-cara mem-frente" aria-hidden="true">🎁</span>'+
+            '<span class="mem-cara mem-atras">'+emo+'</span>'+
+          '</span>';
+        carta.addEventListener('click',()=>voltear(carta));
+        rejilla.appendChild(carta);
+      });
+      function voltear(carta){
+        if(bloqueo||carta.classList.contains('volteada')||carta.classList.contains('encontrada')) return;
+        carta.classList.add('volteada');
+        carta.setAttribute('aria-label','Carta con '+carta.dataset.emoji);
+        if(!primera){ primera=carta; return; }
+        intentos++;
+        const elInt=$('#memIntentos'); if(elInt) elInt.textContent=intentos;
+        if(primera.dataset.emoji===carta.dataset.emoji){
+          primera.classList.add('encontrada'); carta.classList.add('encontrada');
+          primera=null; encontradas++;
+          const elPar=$('#memParejas'); if(elPar) elPar.textContent=encontradas;
+          vibrar(20);
+          if(encontradas===6){
+            const mejores=leer('rk_mejores',{});
+            if(!mejores.memoria||intentos<mejores.memoria) mejores.memoria=intentos;
+            guardar('rk_mejores',mejores);
+            setTimeout(()=>{
+              pantallaVictoria({
+                clave:'memoria', nombreJuego:'Memoria de amor',
+                titulo:'¡Qué memoria tan linda! 🧠💛',
+                detalle:'Encontraste las 6 parejas en '+intentos+' intentos. Cada pareja que hallas me recuerda que la mejor de todas somos '+CONFIG.nombreElla+' y '+CONFIG.nombreYo+' 😌❤️'
+              });
+            },550);
+          }
+        } else {
+          bloqueo=true;
+          const a=primera; primera=null;
+          setTimeout(()=>{
+            a.classList.remove('volteada'); carta.classList.remove('volteada');
+            a.setAttribute('aria-label','Carta oculta');
+            carta.setAttribute('aria-label','Carta oculta');
+            bloqueo=false;
+          },750);
+        }
+      }
+      detenerJuegoActual=()=>{};
+    }
+  },
+
+  /* ─────────── 9.3 Quiz «¿Qué tanto conoces a Luis?» ─────────── */
+  quiz: {
+    aciertosParaBoleto: 5,
+    montar(){
+      pantallaInstrucciones({
+        titulo:f('¿Qué tanto conoces a {yo}?'),
+        emoji:'💫',
+        como:'Siete preguntitas de verdades, risas y amor. Responde con el corazón y no te alarmes: aquí todas las respuestas son bonitas.',
+        metaTexto:'Con '+this.aciertosParaBoleto+' o más aciertos ganas un boleto 🎟️',
+        onJugar:()=>this.iniciar()
+      });
+    },
+    iniciar(){
+      const self=JUEGOS.quiz;
+      let indice=0, aciertos=0;
+      function render(){
+        const q=QUIZ_PREGUNTAS[indice];
+        $('#juegoCuerpo').innerHTML=
+          '<div class="hud"><span>Pregunta <b>'+(indice+1)+'</b> de '+QUIZ_PREGUNTAS.length+'</span>'+
+          '<span>Aciertos: <b>'+aciertos+'</b></span></div>'+
+          '<div class="barra-progreso"><i style="width:'+(indice/QUIZ_PREGUNTAS.length*100)+'%"></i></div>'+
+          '<div class="tarjeta-pregunta">'+
+            '<h3>'+f(q.p)+'</h3>'+
+            '<div class="quiz-opciones" id="quizOpciones"></div>'+
+            '<div id="quizFeedback"></div>'+
+          '</div>';
+        const cont=$('#quizOpciones');
+        q.opciones.forEach((texto,i)=>{
+          const boton=document.createElement('button');
+          boton.className='quiz-opcion';
+          boton.type='button';
+          boton.textContent=f(texto);
+          boton.addEventListener('click',()=>responder(i));
+          cont.appendChild(boton);
+        });
+      }
+      function responder(eleccion){
+        const q=QUIZ_PREGUNTAS[indice];
+        const correcta=eleccion===q.correcta;
+        if(correcta) aciertos++;
+        const botones=$('#quizOpciones').querySelectorAll('button');
+        botones.forEach((b,i)=>{
+          b.disabled=true;
+          if(i===q.correcta) b.classList.add('correcta');
+          else if(i===eleccion) b.classList.add('incorrecta');
+        });
+        vibrar(correcta?25:12);
+        const fb=$('#quizFeedback');
+        const continuar=document.createElement('button');
+        continuar.className='btn btn-primario';
+        continuar.textContent=(indice<QUIZ_PREGUNTAS.length-1)?'Siguiente ➜':'Ver mi resultado 💘';
+        continuar.addEventListener('click',()=>{
+          indice++;
+          if(indice<QUIZ_PREGUNTAS.length) render();
+          else final();
+        });
+        fb.innerHTML='<div class="quiz-feedback"><span class="feedback-emoji" aria-hidden="true">'+
+          (correcta?'✅':'💪')+'</span>'+f(correcta?q.ok:q.no)+'</div>';
+        fb.querySelector('.quiz-feedback').appendChild(continuar);
+      }
+      function final(){
+        const mejores=leer('rk_mejores',{});
+        if(!mejores.quiz||aciertos>mejores.quiz) mejores.quiz=aciertos;
+        guardar('rk_mejores',mejores);
+        const gano=aciertos>=self.aciertosParaBoleto;
+        if(gano){
+          pantallaVictoria({
+            clave:'quiz', nombreJuego:'Quiz del amor',
+            titulo: aciertos===QUIZ_PREGUNTAS.length ? '¡Perfecta! Me conoces mejor que yo misma 🥰' : '¡Casi perfecta, mi amor! 💘',
+            detalle:'Acertaste '+aciertos+' de '+QUIZ_PREGUNTAS.length+' preguntas. Se nota que me llevas guardadito aquí, en el corazoncito ❤️'
+          });
+        } else {
+          pantallaDerrota({
+            titulo:'¡Estuvo muy parejo! 😄',
+            detalle:'Acertaste '+aciertos+' de '+QUIZ_PREGUNTAS.length+' preguntas. Con '+self.aciertosParaBoleto+' aciertos te llevas el boleto… y conmigo ya te llevas el premio gordo 💘 ¡Inténtalo otra vez!',
+            onReintentar:()=>self.iniciar()
+          });
+        }
+      }
+      render();
+      detenerJuegoActual=()=>{};
+    }
+  },
+
+  /* ─────────── 9.4 Rasca y gana ─────────── */
+  rasca: {
+    montar(){
+      pantallaInstrucciones({
+        titulo:'Rasca y gana',
+        emoji:'✨',
+        como:'Rasca la tarjetita dorada con tu dedito (o con el mouse) y descubre un mensajito de amor… o ¡un boleto de premio! 🎟️',
+        metaTexto:'Puedes rascar todas las veces que quieras 💛',
+        onJugar:()=>this.iniciar()
+      });
+    },
+    iniciar(){
+      const yaGanoHoy=(leer('rk_diasJuego',{})).rasca===hoyISO();
+      const candidatos=RASCA_PREMIOS.filter(m=>!(m.boleto&&yaGanoHoy));
+      const mensaje=aleatorio(candidatos.length?candidatos:RASCA_PREMIOS.filter(m=>!m.boleto));
+      $('#juegoCuerpo').innerHTML=
+        '<div class="rasca-zona" id="rascaZona">'+
+          '<div class="rasca-mensaje">'+f(mensaje.texto)+'</div>'+
+          '<canvas class="rasca-lienzo" id="rascaLienzo" aria-label="Área para rascar: desliza el dedo para revelar tu sorpresa"></canvas>'+
+        '</div>'+
+        '<p class="texto-ayuda">Rasca con el dedo para revelar tu sorpresa ✨</p>'+
+        '<div class="rasca-acciones" id="rascaAcciones"></div>';
+      const zona=$('#rascaZona'), lienzo=$('#rascaLienzo'), ctx=lienzo.getContext('2d');
+      const dpr=Math.min(window.devicePixelRatio||1,2);
+      const ancho=zona.clientWidth, alto=zona.clientHeight;
+      lienzo.width=Math.floor(ancho*dpr); lienzo.height=Math.floor(alto*dpr);
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      /* Pinta la cubierta dorada */
+      ctx.fillStyle='#e9b949';
+      ctx.fillRect(0,0,ancho,alto);
+      ctx.fillStyle='rgba(255,255,255,.25)';
+      for(let i=0;i<8;i++){
+        trazarCorazon(ctx, Math.random()*ancho, Math.random()*alto, 8+Math.random()*8);
+        ctx.fill();
+      }
+      ctx.fillStyle='#7a5a13';
+      ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.font='800 22px Nunito,sans-serif';
+      ctx.fillText('✨ Rasca aquí ✨',ancho/2,alto/2-12);
+      ctx.font='700 13px Nunito,sans-serif';
+      ctx.fillText('con tu dedito, '+CONFIG.nombreElla+' 💛',ancho/2,alto/2+16);
+      let rascando=false, anterior=null, trazos=0, revelada=false;
+      function punto(e){
+        const rect=lienzo.getBoundingClientRect();
+        return {x:e.clientX-rect.left,y:e.clientY-rect.top};
+      }
+      function rascar(e){
+        if(!rascando||revelada) return;
+        const p=punto(e);
+        if(anterior){
+          ctx.globalCompositeOperation='destination-out';
+          ctx.lineWidth=36; ctx.lineCap='round'; ctx.strokeStyle='#000';
+          ctx.beginPath(); ctx.moveTo(anterior.x,anterior.y); ctx.lineTo(p.x,p.y); ctx.stroke();
+          trazos++;
+          if(trazos%8===0) comprobar();
+        }
+        anterior=p;
+      }
+      function comprobar(){
+        try{
+          const datos=ctx.getImageData(0,0,lienzo.width,lienzo.height).data;
+          let claros=0, total=0;
+          for(let i=3;i<datos.length;i+=4*8){ total++; if(datos[i]===0) claros++; }
+          if(total>0 && claros/total>0.55) revelar();
+        }catch(e){ revelar(); }
+      }
+      function revelar(){
+        if(revelada) return;
+        revelada=true;
+        zona.classList.add('revelada');
+        vibrar(30);
+        if(mensaje.boleto){
+          const nuevo=otorgarBoleto('rasca','Rasca y gana');
+          if(nuevo){
+            lanzarConfeti(150);
+            vibrar([60,40,80]);
+            mostrarToast('¡Boleto ganado! Canjéalo en Premios 🎟️','🎁');
+            actualizarPremios();
+          }
+        }
+        const acciones=$('#rascaAcciones');
+        acciones.innerHTML='';
+        const otra=document.createElement('button');
+        otra.className='btn btn-primario';
+        otra.textContent='Rascar otra tarjetita ✨';
+        otra.addEventListener('click',()=>JUEGOS.rasca.iniciar());
+        acciones.appendChild(otra);
+      }
+      lienzo.addEventListener('pointerdown',e=>{ rascando=true; anterior=null; try{ lienzo.setPointerCapture(e.pointerId); }catch(err){} });
+      lienzo.addEventListener('pointermove',rascar);
+      lienzo.addEventListener('pointerup',()=>{ rascando=false; comprobar(); });
+      lienzo.addEventListener('pointercancel',()=>{ rascando=false; });
+      detenerJuegoActual=()=>{};
+    }
+  }
+};
+/* ══════════════════════════════════════════════════════════════════════
+   10) DECORACIÓN: NIEVE, CORAZONES, LUCES Y MÚSICA
+   ══════════════════════════════════════════════════════════════════════ */
+function iniciarLuces(){
+  const cont=$('#lucesNavidad');
+  const total=Math.max(14,Math.min(26,Math.floor(window.innerWidth/26)));
+  for(let i=0;i<total;i++){
+    const b=document.createElement('span');
+    b.className='bombillo b'+(i%4);
+    b.style.animationDelay=(i*0.22)+'s';
+    cont.appendChild(b);
+  }
+}
+
+/* Nieve que cae y corazones que flotan (canvas de fondo, muy ligero) */
+function iniciarDecoracion(){
+  const lienzo=$('#lienzoFondo'), ctx=lienzo.getContext('2d');
+  let ancho=0, alto=0, rafId=0, ultimoCorazon=0;
+  let copos=[], corazones=[];
+  const coloresCorazon=['#ff8fab','#f2637f','#e0455f','#f7a8b8'];
+  function medir(){
+    ancho=window.innerWidth; alto=window.innerHeight;
+    const dpr=Math.min(window.devicePixelRatio||1,2);
+    lienzo.width=Math.floor(ancho*dpr); lienzo.height=Math.floor(alto*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  medir();
+  const totalCopos=Math.min(55,Math.max(28,Math.round(ancho/9)));
+  copos=Array.from({length:totalCopos},()=>({
+    x:Math.random()*ancho, y:Math.random()*alto,
+    r:1+Math.random()*2.2, v:16+Math.random()*26, fase:Math.random()*6.28
+  }));
+  function ciclo(t){
+    rafId=requestAnimationFrame(ciclo);
+    if(document.hidden) return;
+    ctx.clearRect(0,0,ancho,alto);
+    /* Nieve */
+    ctx.fillStyle='rgba(255,255,255,.85)';
+    for(const c of copos){
+      c.y+=c.v/60; c.x+=Math.sin(t/1700+c.fase)*0.25;
+      if(c.y>alto+4){ c.y=-4; c.x=Math.random()*ancho; }
+      ctx.beginPath(); ctx.arc(c.x,c.y,c.r,0,7); ctx.fill();
+    }
+    /* Corazones flotantes que suben despacito */
+    if(t-ultimoCorazon>2300 && corazones.length<6){
+      ultimoCorazon=t;
+      corazones.push({
+        x:Math.random()*ancho, y:alto+16,
+        v:20+Math.random()*18, tam:9+Math.random()*10,
+        fase:Math.random()*6.28, color:aleatorio(coloresCorazon), alfa:0
+      });
+    }
+    for(let i=corazones.length-1;i>=0;i--){
+      const h=corazones[i];
+      h.y-=h.v/60; h.x+=Math.sin(t/1500+h.fase)*0.4;
+      h.alfa=Math.min(0.5,h.alfa+0.008);
+      if(h.y<-30){ corazones.splice(i,1); continue; }
+      ctx.globalAlpha=h.alfa*Math.min(1,h.y/(alto*0.35));
+      ctx.fillStyle=h.color;
+      trazarCorazon(ctx,h.x,h.y,h.tam); ctx.fill();
+      ctx.globalAlpha=1;
+    }
+  }
+  let temporizadorResize=null;
+  window.addEventListener('resize',()=>{
+    clearTimeout(temporizadorResize);
+    temporizadorResize=setTimeout(medir,250);
+  });
+  if(reduceMovimiento){
+    /* Versión estática y serena para quien prefiere menos movimiento */
+    ctx.fillStyle='rgba(255,255,255,.8)';
+    copos.forEach(c=>{ ctx.beginPath(); ctx.arc(c.x,c.y,c.r,0,7); ctx.fill(); });
+    return;
+  }
+  rafId=requestAnimationFrame(ciclo);
+}
+
+/* Música opcional (solo si CONFIG.cancionURL tiene valor) */
+function iniciarMusica(){
+  if(!CONFIG.cancionURL) return;
+  const boton=$('#btnMusica');
+  boton.hidden=false;
+  let audio=null, sonando=false;
+  boton.addEventListener('click',()=>{
+    try{
+      if(!audio){
+        audio=new Audio(CONFIG.cancionURL);
+        audio.loop=true; audio.volume=0.85;
+      }
+      if(sonando){
+        audio.pause(); sonando=false;
+        boton.textContent='🔊'; boton.classList.remove('sonando');
+        boton.setAttribute('aria-pressed','false');
+      } else {
+        const promesa=audio.play();
+        if(promesa&&promesa.catch) promesa.catch(()=>mostrarToast('Tu navegador no me dejó poner la canción 😅','🎵'));
+        sonando=true;
+        boton.textContent='🔈'; boton.classList.add('sonando');
+        boton.setAttribute('aria-pressed','true');
+      }
+    }catch(e){ mostrarToast('No pude poner la canción… pero el amor se oye igual 💛','🎵'); }
+  });
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   11) PUESTA EN MARCHA
+   ══════════════════════════════════════════════════════════════════════ */
+function iniciarAplicacion(){
+  /* Textos que dependen de CONFIG */
+  document.title='Regalo de Navidad para '+CONFIG.nombreElla+' ❤️ — de '+CONFIG.nombreYo;
+  $('#heroSobre').textContent='Un regalo de Navidad de '+CONFIG.nombreYo+' para '+CONFIG.nombreCompleto+' 🎅';
+  $('#tituloHero').textContent='¡Bienvenida, '+CONFIG.nombreElla+', amor de '+CONFIG.nombreYo+'! ❤️';
+  $('#heroTexto').textContent=f('Estoy aquí para ayudarte a llegar a tu regalo de Navidad y a encontrar el calendario de amor. ¡Vamos por unos premios, {ella}, nosotras podemos! 🎄✨');
+  $('#pieAmor').textContent='Hecho con ❤️ y todas las ganas del mundo — '+CONFIG.nombreYo;
+  $('#chatNombre').textContent=CONFIG.nombreAsistente+' 🥐';
+  $('#chatNota').textContent=f('{asistente} es la amiguita secretita de {yo}: él va a leer todos tus mensajes y te responderá muy pronto 💌');
+  $('#tituloPremios').textContent='Premios para mi '+CONFIG.nombreElla+' 🎁';
+
+  /* Navegación */
+  document.querySelectorAll('[data-ir]').forEach(b=>{
+    b.addEventListener('click',()=>mostrarPantalla(b.dataset.ir));
+  });
+  $('#btnEmpezar').addEventListener('click',()=>{
+    mostrarPantalla('calendario');
+    lanzarConfeti(90);
+    vibrar(30);
+  });
+  $('#btnVolverJuego').addEventListener('click',cerrarJuego);
+
+  /* Chat */
+  $('#btnEnviarChat').addEventListener('click',enviarMensajeChat);
+  $('#chatInput').addEventListener('keydown',e=>{
+    if(e.key==='Enter') enviarMensajeChat();
+  });
+  $('#btnLimpiarChat').addEventListener('click',limpiarChat);
+  /* Delegación: botones «💌 Enviar a Luis» dentro de las burbujas */
+  $('#chatMensajes').addEventListener('click',e=>{
+    const boton=e.target.closest('.btn-enviar-luis');
+    if(!boton) return;
+    const texto=boton.dataset.texto;
+    abrirWhatsApp('💌 Mensaje de '+CONFIG.nombreElla+' para '+CONFIG.nombreYo+' (vía '+CONFIG.nombreAsistente+'): '+texto);
+    if(CONFIG.formEndpoint) enviarAFormulario(texto);
+  });
+
+  /* Modal: cerrar con la X, tocando afuera o con Escape */
+  $('#modalCerrar').addEventListener('click',cerrarModal);
+  $('#modalFondo').addEventListener('click',e=>{ if(e.target===$('#modalFondo')) cerrarModal(); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!$('#modalFondo').hidden) cerrarModal(); });
+
+  /* Corazones al tocar la pantalla */
+  document.addEventListener('pointerdown',e=>{
+    crearCorazonesToque(e.clientX,e.clientY);
+  },{passive:true});
+
+  /* Arranque de módulos */
+  iniciarContador();
+  iniciarCarrusel();
+  renderizarCalendario();
+  iniciarChat();
+  actualizarHub();
+  actualizarPremios();
+  iniciarLuces();
+  iniciarDecoracion();
+  iniciarMusica();
+
+  /* Bienvenida con un pequeño confeti (si el movimiento está permitido) */
+  setTimeout(()=>lanzarConfeti(80),700);
+}
+
+iniciarAplicacion();
+</script>
+</body>
+</html>
