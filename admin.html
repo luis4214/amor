@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<!-- ══════════════════════════════════════════════════════════════════════
+     💌 PANEL DE LUIS — control remoto del regalo de Karito
+     Chat de dos vías · calendario · boletos y premios · sorpresas en vivo
+     ✏️ Pega abajo (en FIREBASE_CONFIG) los MISMOS datos de Firebase que
+        pegaste en el index.html.
+     ══════════════════════════════════════════════════════════════════════ -->
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7a1a2e">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Panel de Luis 💌</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💌</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --vino:#7a1a2e; --vino-osc:#5a1222; --rojo:#c62f45; --rosa:#f2637f; --rosa-suave:#ffe4ea;
+  --crema:#fff6ec; --papel:#fffdf9; --dorado:#e9b949; --dorado-osc:#8a6410; --pino:#2f5d48;
+  --texto:#43161f; --suave:#8a5a67; --linea:#f0d9d2; --ok:#1d7a45; --ok-fondo:#e2f7e9;
+  --fuente-titulo:'Dancing Script','Brush Script MT',cursive;
+  --fuente:'Nunito','Segoe UI',system-ui,-apple-system,sans-serif;
+  --alto-barra:58px; --alto-nav:64px;
+}
+html,body{height:100%;max-width:100%;overflow-x:hidden}
+body{font-family:var(--fuente);color:var(--texto);background:var(--crema);line-height:1.5;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none !important}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none}
+:focus-visible{outline:3px solid var(--dorado);outline-offset:2px;border-radius:10px}
+
+/* ── Botones ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:10px 18px;border-radius:999px;font-weight:800;font-size:.92rem;line-height:1.2;text-align:center;transition:transform .15s,opacity .2s}
+.btn:active{transform:scale(.96)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-primario{background:linear-gradient(135deg,#cc3a55,#991e35);color:#fff;box-shadow:0 6px 16px rgba(163,27,52,.28)}
+.btn-suave{background:#fff;color:var(--vino);border:2px solid #f2c9d6}
+.btn-ok{background:var(--pino);color:#fff}
+.btn-peligro{background:#fff;color:#b3263a;border:2px solid #f2b8c0}
+.btn-chico{min-height:48px;padding:6px 14px;font-size:.8rem}
+.btn-bloque{width:100%}
+
+/* ── Pantallas de acceso ── */
+.pantalla-centro{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px 18px}
+.tarjeta-acceso{width:100%;max-width:400px;background:var(--papel);border:2px solid var(--linea);border-radius:24px;padding:28px 22px;box-shadow:0 18px 50px rgba(90,18,34,.14)}
+.marca{font-family:var(--fuente-titulo);font-size:2.2rem;color:var(--vino);text-align:center;line-height:1.1}
+.sub{color:var(--suave);font-size:.9rem;text-align:center;margin:6px 0 20px;line-height:1.6}
+.campo{display:block;margin-top:14px}
+.campo>span{display:block;font-size:.8rem;font-weight:800;color:var(--vino);margin-bottom:4px}
+.entrada{width:100%;min-height:48px;border:2px solid #f2c9d6;border-radius:14px;padding:10px 14px;font-size:16px;background:#fff}
+textarea.entrada{min-height:96px;resize:vertical;line-height:1.5}
+.entrada:focus{outline:none;border-color:var(--rosa)}
+.mensaje-error{margin-top:12px;color:#b3263a;font-weight:700;font-size:.86rem;text-align:center}
+.caja-aviso{margin-top:14px;background:#fff3d9;border:2px solid #eccf8f;color:#6b4a0c;border-radius:14px;padding:12px 14px;font-size:.86rem;line-height:1.6}
+.caja-aviso code{background:#fff;border-radius:6px;padding:2px 6px;font-size:.8rem;word-break:break-all;display:inline-block}
+
+/* ── Estructura del panel ── */
+.barra{position:fixed;top:0;left:0;right:0;z-index:50;height:calc(var(--alto-barra) + env(safe-area-inset-top));padding:env(safe-area-inset-top) 16px 0;background:linear-gradient(135deg,var(--vino),var(--vino-osc));color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.barra h1{font-family:var(--fuente-titulo);font-size:1.6rem;line-height:1}
+.conexion{font-size:.72rem;font-weight:800;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.16);white-space:nowrap}
+.conexion.ok{background:rgba(111,224,168,.25)}
+.conexion.mal{background:rgba(255,160,160,.3)}
+.contenido{position:fixed;top:calc(var(--alto-barra) + env(safe-area-inset-top));bottom:calc(var(--alto-nav) + env(safe-area-inset-bottom));left:0;right:0;overflow-y:auto;overscroll-behavior:contain}
+.centro{max-width:640px;margin:0 auto;padding:16px 14px 28px}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;background:var(--papel);border-top:2px solid var(--linea);padding:6px 4px calc(6px + env(safe-area-inset-bottom));min-height:calc(var(--alto-nav) + env(safe-area-inset-bottom))}
+.nav-boton{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:52px;border-radius:14px;color:var(--suave);font-size:.68rem;font-weight:800}
+.nav-boton span:first-child{font-size:1.35rem;line-height:1}
+.nav-boton.activo{color:var(--vino);background:var(--rosa-suave)}
+.insignia{position:absolute;top:2px;right:calc(50% - 28px);min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--rojo);color:#fff;font-size:.68rem;font-weight:800;display:flex;align-items:center;justify-content:center}
+.panel{display:none}
+.panel.activo{display:block}
+
+/* ── Tarjetas y encabezados ── */
+.tarjeta{background:var(--papel);border:2px solid var(--linea);border-radius:18px;padding:16px 14px;margin-bottom:14px}
+.tarjeta h2{font-size:1.02rem;color:var(--vino);margin-bottom:2px}
+.tarjeta .ayuda{font-size:.8rem;color:var(--suave);line-height:1.55;margin-bottom:10px}
+.fila{display:flex;align-items:center;gap:10px}
+.fila+.fila{margin-top:10px}
+.fila-envolver{flex-wrap:wrap}
+.crece{flex:1;min-width:0}
+.vacio{text-align:center;color:var(--suave);font-size:.86rem;padding:14px 8px;line-height:1.6}
+.chip{font-size:.66rem;font-weight:800;padding:4px 10px;border-radius:999px;white-space:nowrap;background:#fff1cf;color:var(--dorado-osc)}
+.chip.ok{background:var(--ok-fondo);color:var(--ok)}
+
+/* ── Chat ── */
+.chat-caja{display:flex;flex-direction:column;height:100%}
+.chat-lista{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain}
+.dia-sep{align-self:center;font-size:.7rem;font-weight:800;color:var(--suave);background:#fff;border:1.5px solid var(--linea);border-radius:999px;padding:3px 12px;margin:6px 0}
+.burbuja{max-width:84%;padding:9px 13px;border-radius:16px;font-size:.94rem;line-height:1.5;word-wrap:break-word;white-space:pre-wrap;box-shadow:0 2px 8px rgba(90,18,34,.08)}
+.burbuja.karito{align-self:flex-start;background:#fff;border:1.5px solid #f6d3dc;border-bottom-left-radius:5px}
+.burbuja.luis{align-self:flex-end;background:linear-gradient(135deg,#cc3a55,#991e35);color:#fff;border-bottom-right-radius:5px}
+.burbuja .quien{display:block;font-size:.68rem;font-weight:800;color:var(--rojo);margin-bottom:2px}
+.burbuja .meta{display:flex;align-items:center;gap:10px;margin-top:4px;font-size:.64rem;font-weight:700;opacity:.8}
+.burbuja .borrar{font-size:.64rem;font-weight:800;text-decoration:underline;opacity:.9;min-height:32px;padding:0 4px}
+.chat-entrada{display:flex;gap:8px;padding:10px;background:var(--papel);border-top:2px solid var(--linea)}
+.chat-entrada .entrada{border-radius:999px;padding:10px 18px}
+.btn-enviar{width:48px;height:48px;flex:none;border-radius:50%;background:linear-gradient(135deg,#cc3a55,#991e35);color:#fff;font-size:1.15rem;display:flex;align-items:center;justify-content:center}
+
+/* ── Calendario ── */
+.rejilla-dias{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
+.dia{position:relative;aspect-ratio:1;min-height:52px;border-radius:14px;border:2px solid var(--linea);background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-weight:800;color:var(--vino)}
+.dia .n{font-size:1rem;line-height:1}
+.dia .ic{font-size:.95rem;line-height:1}
+.dia.abierto{background:var(--ok-fondo);border-color:#8fe0b0}
+.dia.cerrado{background:#fdecec;border-color:#f2b8c0}
+.dia.futuro{opacity:.7}
+.dia .lapiz{position:absolute;top:2px;right:4px;font-size:.62rem}
+.leyenda{font-size:.74rem;color:var(--suave);line-height:1.8;margin-top:12px}
+
+/* ── Interruptores ── */
+.interruptor{position:relative;display:inline-block;width:54px;height:32px;flex:none}
+.interruptor input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer;z-index:2}
+.interruptor i{position:absolute;inset:0;border-radius:999px;background:#e5cfc9;transition:.2s}
+.interruptor i::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.25);transition:.2s}
+.interruptor input:checked+i{background:var(--pino)}
+.interruptor input:checked+i::after{transform:translateX(22px)}
+.interruptor input:focus-visible+i{outline:3px solid var(--dorado);outline-offset:2px}
+.fila-ajuste{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1.5px solid var(--linea)}
+.fila-ajuste:first-of-type{border-top:none}
+.fila-ajuste .txt{flex:1;min-width:0}
+.fila-ajuste strong{display:block;font-size:.92rem}
+.fila-ajuste small{display:block;font-size:.76rem;color:var(--suave);line-height:1.45}
+
+/* ── Listas (boletos, pedidos, catálogo) ── */
+.item{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1.5px solid var(--linea)}
+.item:first-child{border-top:none}
+.item .emo{font-size:1.5rem;line-height:1;flex:none}
+.item .info{flex:1;min-width:0;line-height:1.35}
+.item .info strong{display:block;font-size:.9rem;overflow-wrap:anywhere}
+.item .info span{display:block;font-size:.72rem;color:var(--suave);font-weight:700}
+.emoji-in{width:64px;text-align:center;font-size:1.3rem}
+
+/* ── Modal y toasts ── */
+.modal-fondo{position:fixed;inset:0;z-index:200;background:rgba(60,10,22,.5);display:flex;align-items:center;justify-content:center;padding:18px}
+.modal-caja{width:min(94vw,400px);max-height:88dvh;overflow-y:auto;background:var(--papel);border-radius:22px;padding:22px 18px 18px;box-shadow:0 24px 60px rgba(60,10,22,.4)}
+.modal-caja h3{font-family:var(--fuente-titulo);font-size:1.7rem;color:var(--vino);line-height:1.15;text-align:center;margin-bottom:6px}
+.modal-botones{display:flex;gap:10px;margin-top:16px}
+.modal-botones .btn{flex:1}
+.segmentos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
+.segmento{min-height:52px;border-radius:12px;border:2px solid #f2c9d6;background:#fff;font-size:.74rem;font-weight:800;color:var(--vino);padding:4px;line-height:1.25}
+.segmento.sel{background:var(--vino);border-color:var(--vino);color:#fff}
+.toasts{position:fixed;top:calc(var(--alto-barra) + env(safe-area-inset-top) + 8px);left:50%;transform:translateX(-50%);z-index:300;display:flex;flex-direction:column;gap:8px;align-items:center;width:min(92vw,380px);pointer-events:none}
+.toast{background:rgba(60,10,22,.95);color:#fff1f4;padding:11px 18px;border-radius:999px;font-size:.86rem;font-weight:700;box-shadow:0 8px 22px rgba(0,0,0,.25);opacity:0;transform:translateY(-10px);transition:.3s;text-align:center}
+.toast.visible{opacity:1;transform:none}
+.enlace{display:block;text-align:center;font-size:.82rem;font-weight:800;color:var(--vino);padding:12px}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms !important;animation-duration:.01ms !important}}
+</style>
+</head>
+<body>
+
+<!-- ═══ Falta configurar Firebase ═══ -->
+<div class="pantalla-centro" id="pantallaConfig" hidden>
+  <div class="tarjeta-acceso">
+    <div class="marca">Falta un paso 🔧</div>
+    <p class="sub">Abre este archivo (<b>admin.html</b>) en un editor de texto y pega los datos de tu proyecto de Firebase donde dice <b>FIREBASE_CONFIG</b>. Son los mismos que van en el <b>index.html</b>.</p>
+  </div>
+</div>
+
+<!-- ═══ Entrada ═══ -->
+<div class="pantalla-centro" id="pantallaLogin" hidden>
+  <div class="tarjeta-acceso">
+    <div class="marca">Panel de Luis 💌</div>
+    <p class="sub">Aquí lees lo que escribe Karito, le respondes y controlas qué se desbloquea.</p>
+    <form id="formLogin" autocomplete="on">
+      <label class="campo"><span>Tu correo</span>
+        <input class="entrada" type="email" id="loginCorreo" autocomplete="username" required></label>
+      <label class="campo"><span>Tu contraseña</span>
+        <input class="entrada" type="password" id="loginClave" autocomplete="current-password" required></label>
+      <button class="btn btn-primario btn-bloque" type="submit" id="btnEntrar" style="margin-top:18px">Entrar 💖</button>
+    </form>
+    <p class="mensaje-error" id="loginError" role="alert" hidden></p>
+  </div>
+</div>
+
+<!-- ═══ Panel ═══ -->
+<div id="panel" hidden>
+  <header class="barra">
+    <h1>Panel de Luis 💌</h1>
+    <span class="conexion" id="conexion">conectando…</span>
+  </header>
+
+  <div class="contenido" id="contenido">
+
+    <!-- 💬 CHAT -->
+    <section class="panel activo" id="panel-chat" aria-label="Chat con Karito" style="height:100%">
+      <div class="chat-caja">
+        <div class="chat-lista" id="chatLista" aria-live="polite"></div>
+        <div class="chat-entrada">
+          <input class="entrada" id="chatTexto" type="text" maxlength="900" placeholder="Respóndele a Karito…" autocomplete="off" aria-label="Mensaje para Karito">
+          <button class="btn-enviar" id="chatEnviar" aria-label="Enviar mensaje">➤</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 📅 CALENDARIO -->
+    <section class="panel" id="panel-calendario" aria-label="Calendario">
+      <div class="centro">
+        <div class="tarjeta">
+          <h2>Días del calendario de amor</h2>
+          <p class="ayuda">Toca un día para abrirlo antes de tiempo, mantenerlo cerrado o cambiar su mensaje. «Automático» sigue la fecha real. <span id="hoyInfo"></span></p>
+          <div class="rejilla-dias" id="rejillaDias"></div>
+          <p class="leyenda">🗓️ automático · 🔓 abierto por ti · 🔒 cerrado por ti · ✏️ mensaje cambiado</p>
+        </div>
+        <div class="tarjeta">
+          <h2>Acciones rápidas</h2>
+          <div class="fila fila-envolver">
+            <button class="btn btn-suave btn-chico crece" data-masivo="abierto">🔓 Abrir los 25</button>
+            <button class="btn btn-suave btn-chico crece" data-masivo="cerrado">🔒 Cerrar los 25</button>
+            <button class="btn btn-suave btn-chico crece" data-masivo="auto">🗓️ Todo automático</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 🎁 PREMIOS -->
+    <section class="panel" id="panel-premios" aria-label="Boletos y premios">
+      <div class="centro">
+        <div class="tarjeta">
+          <h2>Pedidos de Karito 🎁</h2>
+          <p class="ayuda">Cuando ella canjea un boleto, aquí aparece su pedido. Entrégaselo y márcalo: a ella le sale «Entregado ✅».</p>
+          <div id="listaCanjes"></div>
+        </div>
+        <div class="tarjeta">
+          <h2>Regalarle un boleto 🎟️</h2>
+          <p class="ayuda">Un boleto que aparece en su cuenta al instante, con confeti. Ella lo cambia por el antojo que quiera.</p>
+          <label class="campo" style="margin-top:0"><span>¿Por qué se lo regalas? (opcional)</span>
+            <input class="entrada" id="boletoMotivo" type="text" maxlength="80" placeholder="Ej.: por aguantarme, por ser tan linda"></label>
+          <button class="btn btn-primario btn-bloque" id="btnRegalarBoleto" style="margin-top:12px">Regalar boleto 💝</button>
+          <div id="listaBoletos" style="margin-top:10px"></div>
+        </div>
+        <div class="tarjeta">
+          <h2>Catálogo de antojos 🍫</h2>
+          <p class="ayuda">Lo que ella puede elegir. Pausa uno con el interruptor, bórralo o agrega nuevos.</p>
+          <div id="listaCatalogo"></div>
+          <div class="fila" style="margin-top:12px">
+            <input class="entrada emoji-in" id="nuevoEmoji" type="text" maxlength="4" placeholder="🍩" aria-label="Emoji del antojo">
+            <input class="entrada crece" id="nuevoNombre" type="text" maxlength="40" placeholder="Nombre del antojo" aria-label="Nombre del antojo">
+          </div>
+          <button class="btn btn-suave btn-bloque" id="btnAgregarPremio" style="margin-top:10px">➕ Agregar al catálogo</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ⚙️ AJUSTES -->
+    <section class="panel" id="panel-ajustes" aria-label="Ajustes">
+      <div class="centro">
+        <div class="tarjeta" id="avisoReglas" hidden>
+          <h2>⚠️ Faltan las reglas de seguridad</h2>
+          <p class="ayuda">Firebase no te deja leer ni escribir todavía. Pega las reglas de la guía en Firestore y pon <b>tu código de usuario</b> (UID) dentro de ellas:</p>
+          <div class="caja-aviso" style="margin-top:0"><code id="uidMostrado"></code></div>
+          <button class="btn btn-suave btn-bloque" id="btnCopiarUid" style="margin-top:10px">Copiar mi UID</button>
+        </div>
+
+        <div class="tarjeta">
+          <h2>Qué puede hacer Karito</h2>
+          <div class="fila-ajuste">
+            <div class="txt"><strong>Abrir todo el calendario</strong><small>Modo prueba: los 25 días disponibles ya (lo que cierres a mano sigue cerrado).</small></div>
+            <label class="interruptor"><input type="checkbox" id="swPrueba" aria-label="Abrir todo el calendario"><i></i></label>
+          </div>
+          <div class="fila-ajuste">
+            <div class="txt"><strong>💘 Atrapa corazones</strong></div>
+            <label class="interruptor"><input type="checkbox" data-juego="atrapa" aria-label="Habilitar Atrapa corazones"><i></i></label>
+          </div>
+          <div class="fila-ajuste">
+            <div class="txt"><strong>🧠 Memoria de amor</strong></div>
+            <label class="interruptor"><input type="checkbox" data-juego="memoria" aria-label="Habilitar Memoria de amor"><i></i></label>
+          </div>
+          <div class="fila-ajuste">
+            <div class="txt"><strong>💫 Quiz «¿Qué tanto me conoces?»</strong></div>
+            <label class="interruptor"><input type="checkbox" data-juego="quiz" aria-label="Habilitar el Quiz"><i></i></label>
+          </div>
+          <div class="fila-ajuste">
+            <div class="txt"><strong>✨ Rasca y gana</strong></div>
+            <label class="interruptor"><input type="checkbox" data-juego="rasca" aria-label="Habilitar Rasca y gana"><i></i></label>
+          </div>
+        </div>
+
+        <div class="tarjeta">
+          <h2>Sorpresa en vivo ✨</h2>
+          <p class="ayuda">Le aparece al instante en su pantalla (con confeti) si tiene la página abierta, o apenas la abra.</p>
+          <div class="fila">
+            <input class="entrada emoji-in" id="sorpEmoji" type="text" maxlength="4" value="💝" aria-label="Emoji de la sorpresa">
+            <input class="entrada crece" id="sorpTitulo" type="text" maxlength="60" placeholder="Título (opcional)" aria-label="Título de la sorpresa">
+          </div>
+          <label class="campo"><span>Mensaje</span>
+            <textarea class="entrada" id="sorpTexto" maxlength="500" placeholder="Ej.: Esta noche te toca cena sorpresa. Prepárate 😘"></textarea></label>
+          <button class="btn btn-primario btn-bloque" id="btnSorpresa" style="margin-top:12px">Enviar sorpresa ahora 💥</button>
+        </div>
+
+        <div class="tarjeta">
+          <h2>Notita en su pantalla de inicio 💌</h2>
+          <p class="ayuda">Aparece arriba, bajo la bienvenida. Déjala vacía y guarda para quitarla.</p>
+          <textarea class="entrada" id="notaHome" maxlength="500" placeholder="Ej.: Hoy te toca un abrazo largo. Ábrelo cuando me veas."></textarea>
+          <button class="btn btn-suave btn-bloque" id="btnGuardarNota" style="margin-top:10px">Guardar notita</button>
+        </div>
+
+        <div class="tarjeta">
+          <h2>Tu regalo de Navidad (día 25) 🎁</h2>
+          <p class="ayuda">Lo que ella lee al abrir el gran final. Vacío = el mensaje por defecto.</p>
+          <textarea class="entrada" id="regaloFinal" maxlength="600" placeholder="Ej.: ¡Nos vamos de viaje! Empaca, que salimos el 27 ✈️"></textarea>
+          <button class="btn btn-suave btn-bloque" id="btnGuardarRegalo" style="margin-top:10px">Guardar regalo final</button>
+        </div>
+
+        <a class="enlace" href="./index.html" target="_blank" rel="noopener">Ver la página de Karito ↗</a>
+        <button class="btn btn-peligro btn-bloque" id="btnSalir">Cerrar sesión</button>
+      </div>
+    </section>
+  </div>
+
+  <nav class="nav" aria-label="Secciones del panel">
+    <button class="nav-boton activo" data-tab="chat" aria-current="page"><span aria-hidden="true">💬</span><span>Chat</span><span class="insignia" id="insigniaChat" hidden>0</span></button>
+    <button class="nav-boton" data-tab="calendario"><span aria-hidden="true">📅</span><span>Calendario</span></button>
+    <button class="nav-boton" data-tab="premios"><span aria-hidden="true">🎁</span><span>Premios</span><span class="insignia" id="insigniaPremios" hidden>0</span></button>
+    <button class="nav-boton" data-tab="ajustes"><span aria-hidden="true">⚙️</span><span>Ajustes</span></button>
+  </nav>
+</div>
+
+<div class="modal-fondo" id="modalFondo" hidden>
+  <div class="modal-caja" role="dialog" aria-modal="true" aria-labelledby="modalTitulo">
+    <h3 id="modalTitulo"></h3>
+    <div id="modalCuerpo"></div>
+    <div class="modal-botones" id="modalBotones"></div>
+  </div>
+</div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script type="module">
+/* ══════════════════════════════════════════════════════════════════════
+   ✏️ PEGA AQUÍ LOS DATOS DE TU PROYECTO DE FIREBASE
+   (Firebase → ⚙️ Configuración del proyecto → Tus apps → Configuración)
+   ══════════════════════════════════════════════════════════════════════ */
+const FIREBASE_CONFIG = {
+  apiKey: "",
+  authDomain: "",
+  projectId: "",
+  storageBucket: "",
+  messagingSenderId: "",
+  appId: ""
+};
+
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged }
+  from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, getFirestore,
+  collection, doc, setDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy, limit, serverTimestamp }
+  from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+const $ = (s)=>document.querySelector(s);
+const $$ = (s)=>[...document.querySelectorAll(s)];
+function esc(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function nuevoId(p){ return p+Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
+
+/* Antojos que trae la página por defecto (para poder editarlos desde aquí) */
+const PREMIOS_BASE = [
+  {emoji:'🍫',nombre:'Chocorramo'},{emoji:'🥔',nombre:'Papitas'},{emoji:'🍬',nombre:'Gomitas'},
+  {emoji:'🍪',nombre:'Galletas'},{emoji:'🍫',nombre:'Chocolatina'},{emoji:'🍿',nombre:'Crispetas'},
+  {emoji:'🥤',nombre:'Gaseosa o jugo'},{emoji:'🍦',nombre:'Heladito'},
+  {emoji:'☕',nombre:'Chocolate calientico'},{emoji:'🧁',nombre:'Ponqué navideño'}
+];
+const TIPOS_DIA = ['💌','💫','🎯','🥰','✨','🎟️','🎁'];
+
+/* ── Avisos y ventanas propias (nada de alert/confirm) ── */
+function toast(texto){
+  const t=document.createElement('div'); t.className='toast'; t.textContent=texto;
+  $('#toasts').appendChild(t);
+  requestAnimationFrame(()=>t.classList.add('visible'));
+  setTimeout(()=>{ t.classList.remove('visible'); setTimeout(()=>t.remove(),350); },2600);
+}
+let focoPrevio=null;
+function modal({titulo,cuerpo,botones}){
+  focoPrevio=document.activeElement;
+  $('#modalTitulo').textContent=titulo||'';
+  const c=$('#modalCuerpo'); c.innerHTML=''; if(typeof cuerpo==='string') c.innerHTML=cuerpo; else if(cuerpo) c.appendChild(cuerpo);
+  const b=$('#modalBotones'); b.innerHTML='';
+  (botones||[{texto:'Cerrar'}]).forEach(def=>{
+    const btn=document.createElement('button');
+    btn.className='btn '+(def.tipo==='primario'?'btn-primario':(def.tipo==='peligro'?'btn-peligro':'btn-suave'));
+    btn.textContent=def.texto;
+    btn.addEventListener('click',async()=>{
+      let cerrar=true;
+      if(def.accion){ const r=await def.accion(); if(r===false) cerrar=false; }
+      if(cerrar) cerrarModal();
+    });
+    b.appendChild(btn);
+  });
+  $('#modalFondo').hidden=false;
+}
+function cerrarModal(){ $('#modalFondo').hidden=true; if(focoPrevio&&focoPrevio.focus) focoPrevio.focus(); }
+$('#modalFondo').addEventListener('click',e=>{ if(e.target===$('#modalFondo')) cerrarModal(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!$('#modalFondo').hidden) cerrarModal(); });
+function confirmar(titulo,texto,textoOk,alOk,peligro){
+  modal({titulo,cuerpo:'<p style="text-align:center;font-size:.92rem;line-height:1.6">'+esc(texto)+'</p>',
+    botones:[{texto:'Cancelar'},{texto:textoOk,tipo:peligro?'peligro':'primario',accion:alOk}]});
+}
+
+/* Pitido corto cuando llega un mensaje (si el navegador lo permite) */
+let audioCtx=null;
+document.addEventListener('pointerdown',()=>{ try{ if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} },{once:true});
+function pitido(){
+  try{
+    if(!audioCtx) return;
+    const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.type='sine'; o.frequency.value=880; g.gain.value=0.08;
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.frequency.setValueAtTime(1175,audioCtx.currentTime+0.12); o.stop(audioCtx.currentTime+0.28);
+  }catch(e){}
+}
+
+/* ══════════════ Arranque ══════════════ */
+const configurado = FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId;
+if(!configurado){
+  $('#pantallaConfig').hidden=false;
+} else {
+  /* App con nombre propio: así tu sesión del panel NO se mezcla con la de Karito
+     aunque abras las dos páginas en el mismo celular */
+  const app=initializeApp(FIREBASE_CONFIG,'panel-luis');
+  let db;
+  try{ db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})}); }
+  catch(e){ db=getFirestore(app); }
+  const auth=getAuth(app);
+
+  const S={ control:{}, mensajes:[], boletos:[], canjes:[], uid:'', escuchando:false };
+  let desuscribir=[];
+
+  /* ── Acceso ── */
+  onAuthStateChanged(auth,user=>{
+    if(user){ S.uid=user.uid; $('#pantallaLogin').hidden=true; $('#panel').hidden=false; empezarEscucha(); }
+    else{ detenerEscucha(); $('#panel').hidden=true; $('#pantallaLogin').hidden=false; }
+  });
+  $('#formLogin').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const err=$('#loginError'); err.hidden=true;
+    const btn=$('#btnEntrar'); btn.disabled=true; btn.textContent='Entrando…';
+    try{ await signInWithEmailAndPassword(auth,$('#loginCorreo').value.trim(),$('#loginClave').value); }
+    catch(ex){
+      err.hidden=false;
+      const c=ex&&ex.code||'';
+      err.textContent=(c.includes('invalid')||c.includes('wrong')||c.includes('user-not-found'))
+        ? 'Correo o contraseña incorrectos. Revisa que sea el usuario que creaste en Firebase.'
+        : (c.includes('network') ? 'Sin conexión. Revisa tu internet.' : 'No pude entrar ('+(c||'error')+').');
+    }
+    btn.disabled=false; btn.textContent='Entrar 💖';
+  });
+  $('#btnSalir').addEventListener('click',()=>confirmar('¿Cerrar sesión?','Tendrás que volver a poner tu correo y contraseña.','Cerrar sesión',()=>signOut(auth),false));
+
+  /* ── Pestañas ── */
+  let tabActual='chat';
+  function irTab(t){
+    tabActual=t;
+    $$('.panel').forEach(p=>p.classList.toggle('activo',p.id==='panel-'+t));
+    $$('.nav-boton').forEach(b=>{ const a=b.dataset.tab===t; b.classList.toggle('activo',a); if(a) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
+    $('#contenido').scrollTop=0;
+    if(t==='chat'){ marcarVisto(); const l=$('#chatLista'); l.scrollTop=l.scrollHeight; }
+  }
+  $$('.nav-boton').forEach(b=>b.addEventListener('click',()=>irTab(b.dataset.tab)));
+
+  /* ── Escucha en tiempo real ── */
+  function errorDatos(err){
+    console.warn(err);
+    if(err&&err.code==='permission-denied'){
+      $('#conexion').textContent='sin permiso'; $('#conexion').className='conexion mal';
+      $('#uidMostrado').textContent=S.uid; $('#avisoReglas').hidden=false;
+      toast('Faltan las reglas de Firebase. Mira en Ajustes ⚙️');
+    }
+  }
+  function empezarEscucha(){
+    if(S.escuchando) return; S.escuchando=true;
+    desuscribir.push(onSnapshot(query(collection(db,'mensajes'),orderBy('ts','desc'),limit(300)),{includeMetadataChanges:true},snap=>{
+      const primera=!S.cargoMensajes; S.cargoMensajes=true;
+      S.mensajes=snap.docs.map(d=>({id:d.id,...d.data(),pendiente:d.metadata.hasPendingWrites})).sort((a,b)=>(a.ts||0)-(b.ts||0));
+      const conexion=$('#conexion');
+      conexion.textContent=snap.metadata.fromCache?'sin conexión':'en línea ✓';
+      conexion.className='conexion '+(snap.metadata.fromCache?'mal':'ok');
+      $('#avisoReglas').hidden=true;
+      renderChat(primera);
+    },errorDatos));
+    desuscribir.push(onSnapshot(doc(db,'control','estado'),snap=>{
+      S.control=snap.exists()?snap.data():{};
+      renderControl();
+    },errorDatos));
+    desuscribir.push(onSnapshot(collection(db,'boletos'),snap=>{
+      S.boletos=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.ts||0)-(a.ts||0));
+      renderBoletos();
+    },errorDatos));
+    desuscribir.push(onSnapshot(collection(db,'canjes'),snap=>{
+      S.canjes=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.ts||0)-(a.ts||0));
+      renderCanjes();
+    },errorDatos));
+  }
+  function detenerEscucha(){
+    desuscribir.forEach(u=>{ try{u();}catch(e){} }); desuscribir=[]; S.escuchando=false; S.cargoMensajes=false;
+  }
+
+  /* ══════════════ CHAT ══════════════ */
+  let ultimoKaritoTs=0;
+  function etiquetaDia(ts){
+    const d=new Date(ts), h=new Date(); const ayer=new Date(); ayer.setDate(h.getDate()-1);
+    const igual=(a,b)=>a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate();
+    if(igual(d,h)) return 'Hoy'; if(igual(d,ayer)) return 'Ayer';
+    return d.toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'});
+  }
+  function renderChat(primera){
+    const lista=$('#chatLista');
+    const pegado=lista.scrollHeight-lista.scrollTop-lista.clientHeight<80;
+    lista.innerHTML='';
+    if(S.mensajes.length===0){
+      lista.innerHTML='<p class="vacio" style="margin:auto">Todavía no hay mensajes.<br>Cuando Karito le escriba a Panchita, aparecerán aquí 💌</p>';
+    }
+    let diaPrev='';
+    S.mensajes.forEach(m=>{
+      const etq=etiquetaDia(m.ts||Date.now());
+      if(etq!==diaPrev){ const s=document.createElement('div'); s.className='dia-sep'; s.textContent=etq; lista.appendChild(s); diaPrev=etq; }
+      const esLuis=m.de==='luis';
+      const b=document.createElement('div'); b.className='burbuja '+(esLuis?'luis':'karito');
+      if(!esLuis){ const q=document.createElement('span'); q.className='quien'; q.textContent='💌 Karito'; b.appendChild(q); }
+      const t=document.createElement('span'); t.textContent=m.texto; b.appendChild(t);
+      const meta=document.createElement('div'); meta.className='meta';
+      const hora=document.createElement('span');
+      hora.textContent=new Date(m.ts||Date.now()).toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'})+(m.pendiente?' · enviando…':'');
+      meta.appendChild(hora);
+      const borrar=document.createElement('button'); borrar.className='borrar'; borrar.type='button'; borrar.textContent='borrar';
+      borrar.setAttribute('aria-label','Borrar este mensaje');
+      borrar.addEventListener('click',()=>confirmar('¿Borrar este mensaje?','Se borra del chat para los dos.','Borrar',()=>deleteDoc(doc(db,'mensajes',m.id)).catch(()=>toast('No pude borrarlo')),true));
+      meta.appendChild(borrar); b.appendChild(meta);
+      lista.appendChild(b);
+    });
+    if(pegado||primera||tabActual==='chat') lista.scrollTop=lista.scrollHeight;
+    /* Mensajes nuevos de Karito */
+    const delKarito=S.mensajes.filter(m=>m.de!=='luis');
+    const maxK=delKarito.length?Math.max(...delKarito.map(m=>m.ts||0)):0;
+    if(!primera && maxK>ultimoKaritoTs && !S.mensajes.some(m=>m.pendiente&&m.de!=='luis')){
+      pitido(); try{ if(navigator.vibrate) navigator.vibrate([60,40,60]); }catch(e){}
+      if(tabActual!=='chat') toast('💌 Karito te escribió');
+    }
+    ultimoKaritoTs=Math.max(ultimoKaritoTs,maxK);
+    if(tabActual==='chat' && !document.hidden) marcarVisto(); else actualizarInsigniaChat();
+  }
+  function sinVer(){
+    const visto=Number(localStorage.getItem('adm_visto')||0);
+    return S.mensajes.filter(m=>m.de!=='luis'&&(m.ts||0)>visto).length;
+  }
+  function marcarVisto(){
+    const k=S.mensajes.filter(m=>m.de!=='luis');
+    if(k.length){ try{ localStorage.setItem('adm_visto',String(Math.max(...k.map(m=>m.ts||0)))); }catch(e){} }
+    actualizarInsigniaChat();
+  }
+  function actualizarInsigniaChat(){
+    let n=0; try{ n=sinVer(); }catch(e){}
+    const el=$('#insigniaChat'); el.hidden=n===0||tabActual==='chat'; el.textContent=n>9?'9+':n;
+    document.title=(n>0?'('+n+') ':'')+'Panel de Luis 💌';
+  }
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&tabActual==='chat') marcarVisto(); });
+
+  async function enviarRespuesta(){
+    const campo=$('#chatTexto'); const texto=campo.value.trim(); if(!texto) return;
+    campo.value='';
+    const id=nuevoId('l');
+    try{
+      await setDoc(doc(db,'mensajes',id),{de:'luis',texto,ts:Date.now(),creado:serverTimestamp()});
+    }catch(e){ toast('No pude enviarlo. ¿Hay internet?'); campo.value=texto; }
+  }
+  $('#chatEnviar').addEventListener('click',enviarRespuesta);
+  $('#chatTexto').addEventListener('keydown',e=>{ if(e.key==='Enter') enviarRespuesta(); });
+
+  /* ══════════════ CONTROL (documento control/estado) ══════════════ */
+  const refControl=doc(db,'control','estado');
+  async function guardarControl(parche,mensaje){
+    try{ await setDoc(refControl,parche,{merge:true}); if(mensaje) toast(mensaje); return true; }
+    catch(e){ console.warn(e); toast('No se pudo guardar. Revisa tu internet o las reglas.'); return false; }
+  }
+  function estadoDia(n){ const d=S.control.dias&&S.control.dias[n]; return (d==='abierto'||d==='cerrado')?d:'auto'; }
+  function tieneTexto(n){ const o=S.control.textos&&S.control.textos[n]; return !!(o&&((o.titulo&&o.titulo.trim())||(o.texto&&o.texto.trim()))); }
+
+  function renderControl(){
+    renderCalendario(); renderCatalogo();
+    $('#swPrueba').checked=!!S.control.modoPrueba;
+    $$('[data-juego]').forEach(sw=>{ sw.checked=!(S.control.juegos&&S.control.juegos[sw.dataset.juego]===false); });
+    const poner=(sel,val)=>{ const el=$(sel); if(document.activeElement!==el) el.value=val||''; };
+    poner('#notaHome',S.control.notaHome); poner('#regaloFinal',S.control.regaloFinalTexto);
+  }
+
+  /* ── Calendario ── */
+  function renderCalendario(){
+    const hoy=new Date(); const año=hoy.getFullYear();
+    const hoyPuro=new Date(año,hoy.getMonth(),hoy.getDate());
+    $('#hoyInfo').textContent=hoy.getMonth()===11?('Hoy es '+hoy.getDate()+' de diciembre.'):'';
+    const rej=$('#rejillaDias'); rej.innerHTML='';
+    for(let n=1;n<=25;n++){
+      const est=estadoDia(n); const futuro=hoyPuro<new Date(año,11,n);
+      const b=document.createElement('button'); b.type='button';
+      b.className='dia '+(est==='abierto'?'abierto':(est==='cerrado'?'cerrado':(futuro?'futuro':'')));
+      b.innerHTML='<span class="n">'+n+'</span><span class="ic" aria-hidden="true">'+(est==='abierto'?'🔓':(est==='cerrado'?'🔒':'🗓️'))+'</span>'+(tieneTexto(n)?'<span class="lapiz" aria-hidden="true">✏️</span>':'');
+      b.setAttribute('aria-label','Día '+n+': '+(est==='abierto'?'abierto por ti':(est==='cerrado'?'cerrado por ti':'automático'))+(tieneTexto(n)?', con mensaje cambiado':''));
+      b.addEventListener('click',()=>editarDia(n));
+      rej.appendChild(b);
+    }
+  }
+  function editarDia(n){
+    let est=estadoDia(n); const o=(S.control.textos&&S.control.textos[n])||{};
+    const caja=document.createElement('div');
+    const seg=document.createElement('div'); seg.className='segmentos';
+    const opciones=[['auto','🗓️ Automático'],['abierto','🔓 Abrir ya'],['cerrado','🔒 Mantener cerrado']];
+    opciones.forEach(([v,t])=>{
+      const b=document.createElement('button'); b.type='button'; b.className='segmento'+(est===v?' sel':''); b.textContent=t;
+      b.addEventListener('click',()=>{ est=v; [...seg.children].forEach((x,i)=>x.classList.toggle('sel',opciones[i][0]===v)); });
+      seg.appendChild(b);
+    });
+    caja.appendChild(seg);
+    let inTitulo=null,inTexto=null;
+    if(n<25){
+      const l1=document.createElement('label'); l1.className='campo'; l1.innerHTML='<span>Título (vacío = el original)</span>';
+      inTitulo=document.createElement('input'); inTitulo.className='entrada'; inTitulo.maxLength=80; inTitulo.value=o.titulo||''; l1.appendChild(inTitulo);
+      const l2=document.createElement('label'); l2.className='campo'; l2.innerHTML='<span>Mensaje (vacío = el original)</span>';
+      inTexto=document.createElement('textarea'); inTexto.className='entrada'; inTexto.maxLength=700; inTexto.value=o.texto||''; inTexto.placeholder='Puedes usar {ella} para su nombre y {yo} para el tuyo'; l2.appendChild(inTexto);
+      caja.appendChild(l1); caja.appendChild(l2);
+    } else {
+      const p=document.createElement('p'); p.className='ayuda'; p.style.cssText='margin-top:12px;font-size:.82rem;color:var(--suave);line-height:1.6';
+      p.textContent='El texto del día 25 (tu regalo de Navidad) se cambia en Ajustes ⚙️.'; caja.appendChild(p);
+    }
+    modal({titulo:'Día '+n,cuerpo:caja,botones:[{texto:'Cancelar'},{texto:'Guardar',tipo:'primario',accion:async()=>{
+      const parche={dias:{[n]:est}};
+      if(inTitulo) parche.textos={[n]:{titulo:inTitulo.value.trim(),texto:inTexto.value.trim()}};
+      const ok=await guardarControl(parche,'Día '+n+' guardado ✓'); return ok?undefined:false;
+    }}]});
+  }
+  $$('[data-masivo]').forEach(b=>b.addEventListener('click',()=>{
+    const v=b.dataset.masivo;
+    const nombres={abierto:'abrir los 25 días',cerrado:'cerrar los 25 días',auto:'volver todo a automático'};
+    confirmar('¿Seguro?','Vas a '+nombres[v]+'. Los mensajes que cambiaste no se tocan.','Sí, hacerlo',async()=>{
+      const dias={}; for(let n=1;n<=25;n++) dias[n]=v;
+      await guardarControl({dias},'Listo ✓');
+    },false);
+  }));
+
+  /* ── Ajustes ── */
+  $('#swPrueba').addEventListener('change',e=>guardarControl({modoPrueba:e.target.checked},e.target.checked?'Calendario abierto 🔓':'Modo prueba apagado'));
+  $$('[data-juego]').forEach(sw=>sw.addEventListener('change',()=>guardarControl({juegos:{[sw.dataset.juego]:sw.checked}},sw.checked?'Jueguito habilitado 🎮':'Jueguito pausado 🔒')));
+  $('#btnGuardarNota').addEventListener('click',()=>guardarControl({notaHome:$('#notaHome').value.trim()},$('#notaHome').value.trim()?'Notita publicada 💌':'Notita quitada'));
+  $('#btnGuardarRegalo').addEventListener('click',()=>guardarControl({regaloFinalTexto:$('#regaloFinal').value.trim()},'Regalo final guardado 🎁'));
+  $('#btnSorpresa').addEventListener('click',()=>{
+    const texto=$('#sorpTexto').value.trim();
+    if(!texto){ toast('Escribe el mensaje de la sorpresa primero'); return; }
+    confirmar('¿Enviar la sorpresa?','Le va a aparecer a Karito con confeti.','Enviar 💥',async()=>{
+      const ok=await guardarControl({sorpresa:{id:nuevoId('s'),emoji:$('#sorpEmoji').value.trim()||'💝',titulo:$('#sorpTitulo').value.trim(),texto,ts:Date.now()}},'Sorpresa enviada ✨');
+      if(ok){ $('#sorpTexto').value=''; $('#sorpTitulo').value=''; }
+    },false);
+  });
+  $('#btnCopiarUid').addEventListener('click',async()=>{
+    try{ await navigator.clipboard.writeText(S.uid); toast('UID copiado ✓'); }catch(e){ toast('Mantén presionado el código para copiarlo'); }
+  });
+
+  /* ══════════════ PREMIOS ══════════════ */
+  function fechaCorta(ts){ return new Date(ts||Date.now()).toLocaleDateString('es-CO',{day:'numeric',month:'short'}); }
+  function renderCanjes(){
+    const cont=$('#listaCanjes'); cont.innerHTML='';
+    const pendientes=S.canjes.filter(c=>c.estado==='pendiente').length;
+    const ins=$('#insigniaPremios'); ins.hidden=pendientes===0; ins.textContent=pendientes;
+    if(S.canjes.length===0){ cont.innerHTML='<p class="vacio">Aún no ha pedido ningún premio 🍫</p>'; return; }
+    S.canjes.forEach(c=>{
+      const it=document.createElement('div'); it.className='item';
+      it.innerHTML='<span class="emo" aria-hidden="true">'+esc(c.emoji||'🎁')+'</span><div class="info"><strong>'+esc(c.premio||'')+'</strong><span>'+esc(c.codigo||c.id)+' · '+esc(c.juego||'')+'</span><span>'+fechaCorta(c.ts)+'</span></div>';
+      if(c.estado==='entregado'){
+        const ch=document.createElement('span'); ch.className='chip ok'; ch.textContent='Entregado ✅'; it.appendChild(ch);
+      } else {
+        const b=document.createElement('button'); b.className='btn btn-ok btn-chico'; b.textContent='Entregado';
+        b.setAttribute('aria-label','Marcar '+c.premio+' como entregado');
+        b.addEventListener('click',()=>updateDoc(doc(db,'canjes',c.id),{estado:'entregado',entregadoEn:Date.now()}).then(()=>toast('Marcado como entregado ✓')).catch(()=>toast('No pude actualizarlo')));
+        it.appendChild(b);
+      }
+      cont.appendChild(it);
+    });
+  }
+  function renderBoletos(){
+    const cont=$('#listaBoletos'); cont.innerHTML='';
+    const sinUsar=S.boletos.filter(b=>!b.usado);
+    if(sinUsar.length===0){ cont.innerHTML='<p class="vacio">No hay boletos regalados pendientes.</p>'; return; }
+    const h=document.createElement('p'); h.className='ayuda'; h.style.margin='4px 0 0'; h.textContent='Regalados y sin usar ('+sinUsar.length+'):'; cont.appendChild(h);
+    sinUsar.forEach(b=>{
+      const it=document.createElement('div'); it.className='item';
+      it.innerHTML='<span class="emo" aria-hidden="true">🎟️</span><div class="info"><strong>'+esc(b.motivo||'Boleto sorpresa')+'</strong><span>'+fechaCorta(b.ts)+'</span></div>';
+      const q=document.createElement('button'); q.className='btn btn-peligro btn-chico'; q.textContent='Quitar';
+      q.addEventListener('click',()=>confirmar('¿Quitar este boleto?','Karito ya no lo verá.','Quitar',()=>deleteDoc(doc(db,'boletos',b.id)).catch(()=>toast('No pude quitarlo')),true));
+      it.appendChild(q); cont.appendChild(it);
+    });
+  }
+  $('#btnRegalarBoleto').addEventListener('click',async()=>{
+    const motivo=$('#boletoMotivo').value.trim();
+    try{
+      await setDoc(doc(db,'boletos',nuevoId('b')),{motivo,usado:false,ts:Date.now(),creado:serverTimestamp()});
+      $('#boletoMotivo').value=''; toast('Boleto regalado 🎟️💝');
+    }catch(e){ toast('No pude regalarlo. Revisa tu internet.'); }
+  });
+
+  /* ── Catálogo ── */
+  function catalogoActual(){
+    if(Array.isArray(S.control.premios)) return S.control.premios.map(p=>({emoji:p.emoji||'🎁',nombre:p.nombre||'',activo:p.activo!==false}));
+    return PREMIOS_BASE.map(p=>({...p,activo:true}));
+  }
+  function guardarCatalogo(arr,msg){ return guardarControl({premios:arr},msg); }
+  function renderCatalogo(){
+    const cont=$('#listaCatalogo'); cont.innerHTML='';
+    const cat=catalogoActual();
+    if(cat.length===0){ cont.innerHTML='<p class="vacio">El catálogo está vacío. Agrega un antojo abajo 👇</p>'; return; }
+    cat.forEach((p,i)=>{
+      const it=document.createElement('div'); it.className='item';
+      it.innerHTML='<span class="emo" aria-hidden="true">'+esc(p.emoji)+'</span><div class="info"><strong>'+esc(p.nombre)+'</strong><span>'+(p.activo?'Disponible':'Pausado')+'</span></div>';
+      const lab=document.createElement('label'); lab.className='interruptor';
+      lab.innerHTML='<input type="checkbox" '+(p.activo?'checked':'')+' aria-label="Disponible: '+esc(p.nombre)+'"><i></i>';
+      lab.querySelector('input').addEventListener('change',e=>{ const c=catalogoActual(); c[i].activo=e.target.checked; guardarCatalogo(c); });
+      const x=document.createElement('button'); x.className='btn btn-peligro btn-chico'; x.textContent='✕'; x.setAttribute('aria-label','Borrar '+p.nombre);
+      x.addEventListener('click',()=>confirmar('¿Borrar «'+p.nombre+'»?','Se quita del catálogo de Karito.','Borrar',()=>{ const c=catalogoActual(); c.splice(i,1); return guardarCatalogo(c,'Borrado ✓'); },true));
+      it.appendChild(lab); it.appendChild(x); cont.appendChild(it);
+    });
+  }
+  $('#btnAgregarPremio').addEventListener('click',async()=>{
+    const nombre=$('#nuevoNombre').value.trim(); const emoji=$('#nuevoEmoji').value.trim()||'🎁';
+    if(!nombre){ toast('Ponle nombre al antojo'); return; }
+    const c=catalogoActual(); c.push({emoji,nombre,activo:true});
+    if(await guardarCatalogo(c,'Agregado al catálogo ✓')){ $('#nuevoNombre').value=''; $('#nuevoEmoji').value=''; }
+  });
+}
+</script>
+</body>
+</html>
